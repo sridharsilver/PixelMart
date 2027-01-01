@@ -78,6 +78,17 @@ interface AdminStatsPayload {
 
 type AdminView = "home" | "orders" | "traffic" | "settings";
 
+function formatCountryName(code: string): string {
+  const clean = (code || "").trim().toUpperCase();
+  if (!clean || clean === "UNKNOWN" || clean.length !== 2) return code || "Unknown";
+  try {
+    const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+    return regionNames.of(clean) || clean;
+  } catch {
+    return clean;
+  }
+}
+
 function formatUtcDate(raw: string): string {
   try {
     const iso = raw.includes("T") ? raw : raw.replace(" ", "T") + "Z";
@@ -465,7 +476,7 @@ export function AdminDashboard() {
   );
 
   return (
-    <div className="mx-auto min-h-screen max-w-6xl px-3 pb-28 pt-3 sm:px-6 md:pb-12 md:pt-6">
+    <div className="mx-auto min-h-screen w-full max-w-6xl overflow-x-hidden px-3 pb-28 pt-3 sm:px-6 md:pb-12 md:pt-6">
       {/* Top App Bar */}
       <header className="glass-header sticky top-2 z-40 flex items-center justify-between rounded-2xl px-4 py-3">
         <div className="flex items-center gap-2.5">
@@ -754,7 +765,7 @@ export function AdminDashboard() {
           {renderTrafficChart()}
 
           <section className="grid gap-4 md:grid-cols-2">
-            <div className="glass-panel rounded-2xl p-4 sm:p-5">
+            <div className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5">
               <h3 className="text-sm font-semibold text-white">Top Pages (30d)</h3>
               <div className="mt-3 space-y-2">
                 {(stats?.topPages || []).length === 0 ? (
@@ -765,9 +776,9 @@ export function AdminDashboard() {
                   (stats?.topPages || []).map((row) => (
                     <div
                       key={row.path}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"
+                      className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"
                     >
-                      <span className="truncate text-slate-200">{row.path}</span>
+                      <span className="min-w-0 truncate text-slate-200">{row.path}</span>
                       <span className="shrink-0 font-semibold text-cyan-300">{row.views}</span>
                     </div>
                   ))
@@ -775,7 +786,7 @@ export function AdminDashboard() {
               </div>
             </div>
 
-            <div className="glass-panel rounded-2xl p-4 sm:p-5">
+            <div className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5">
               <h3 className="text-sm font-semibold text-white">Top Templates (30d)</h3>
               <div className="mt-3 space-y-2">
                 {(stats?.topTemplates || []).length === 0 ? (
@@ -786,11 +797,11 @@ export function AdminDashboard() {
                   (stats?.topTemplates || []).map((row) => (
                     <div
                       key={row.slug}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"
+                      className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"
                     >
                       <Link
                         href={`/templates/${row.slug}`}
-                        className="truncate text-slate-200 hover:text-cyan-300"
+                        className="min-w-0 truncate text-slate-200 hover:text-cyan-300"
                       >
                         {row.slug}
                       </Link>
@@ -804,12 +815,12 @@ export function AdminDashboard() {
               </div>
             </div>
 
-            <div className="glass-panel rounded-2xl p-4 sm:p-5 md:col-span-2">
+            <div className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5 md:col-span-2">
               <div className="flex items-center gap-2">
                 <Globe2 className="h-4 w-4 text-cyan-400" />
                 <h3 className="text-sm font-semibold text-white">Top Countries (30d)</h3>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {(stats?.countries || []).length === 0 ? (
                   <p className="col-span-full py-4 text-center text-xs text-slate-400">
                     Country data will appear after the first visits on Vercel.
@@ -818,10 +829,12 @@ export function AdminDashboard() {
                   (stats?.countries || []).map((c) => (
                     <div
                       key={c.country}
-                      className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"
+                      className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-xs"
                     >
-                      <span className="font-medium text-slate-200">{c.country}</span>
-                      <span className="font-semibold text-cyan-300">{c.views}</span>
+                      <span className="truncate font-medium text-slate-200">
+                        {formatCountryName(c.country)}
+                      </span>
+                      <span className="shrink-0 font-semibold text-cyan-300">{c.views}</span>
                     </div>
                   ))
                 )}

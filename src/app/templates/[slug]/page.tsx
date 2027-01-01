@@ -45,7 +45,7 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
   const related = getRelatedTemplates(template, 3);
   const { intro, outro } = parseDescriptionParagraphs(template.full_description);
   const demoBase = (process.env.NEXT_PUBLIC_DEMO_BASE_URL || "").replace(/\/$/, "");
-  const liveDemoUrl = demoBase ? `${demoBase}/${template.slug}/index.html` : null;
+  const liveDemoUrl = demoBase ? `/demo/${template.slug}` : null;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">

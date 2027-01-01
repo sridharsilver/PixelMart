@@ -1,16 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Coins, Loader2, Lock, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Coins, ExternalLink, Loader2, Lock, ShieldCheck } from "lucide-react";
 
 interface CheckoutPanelProps {
   slug: string;
   heading: string;
   price: number;
   sizeLabel: string;
+  liveDemoUrl?: string | null;
 }
 
-export function CheckoutPanel({ slug, heading, price, sizeLabel }: CheckoutPanelProps) {
+export function CheckoutPanel({ slug, heading, price, sizeLabel, liveDemoUrl }: CheckoutPanelProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,7 +57,7 @@ export function CheckoutPanel({ slug, heading, price, sizeLabel }: CheckoutPanel
         {heading} · Archive size: {sizeLabel}
       </p>
 
-      <div className="mt-6">
+      <div className="mt-6 space-y-3">
         <button
           type="button"
           onClick={handleCrypto}
@@ -70,6 +71,18 @@ export function CheckoutPanel({ slug, heading, price, sizeLabel }: CheckoutPanel
           )}
           Pay ${price.toFixed(2)} with Crypto (USDT/BTC/ETH)
         </button>
+
+        {liveDemoUrl && (
+          <a
+            href={liveDemoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-indigo-400 hover:text-indigo-600"
+          >
+            <ExternalLink className="h-4 w-4" />
+            Live Demo Preview
+          </a>
+        )}
       </div>
 
       {error && (

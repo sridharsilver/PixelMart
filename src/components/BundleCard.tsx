@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Crown, ExternalLink, Loader2, Sparkles, X } from "lucide-react";
+import { Crown, ExternalLink, Loader2, Mail, Sparkles, X } from "lucide-react";
 import { formatBundlePrice, usePricing } from "@/components/PricingProvider";
 
 const DEFAULT_BUNDLE_URL = "https://nowpayments.io/payment/?iid=6287953365";
@@ -28,7 +28,10 @@ interface BundleButtonProps {
 
 export function BundleButton({ label, className = "" }: BundleButtonProps) {
   const { bundlePrice } = usePricing();
-  const [openUrl, setOpenUrl] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -44,9 +47,9 @@ export function BundleButton({ label, className = "" }: BundleButtonProps) {
   }, []);
 
   useEffect(() => {
-    if (!openUrl) return;
+    if (!modalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenUrl(null);
+      if (e.key === "Escape") setModalOpen(false);
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -55,53 +58,65 @@ export function BundleButton({ label, className = "" }: BundleButtonProps) {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [openUrl]);
+  }, [modalOpen]);
 
-  const handleOpenBundle = async () => {
+  const handleClose = () => {
+    setModalOpen(false);
+    setPaymentUrl(null);
+    setEmailError(null);
+  };
+
+  const handleStartCheckout = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailError("Please enter a valid email address so you can track your bundle order.");
+      return;
+    }
+    setEmailError(null);
     setLoading(true);
     try {
       const res = await fetch("/api/payments/crypto/create-invoice", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug: "all-177-bundle" }),
+        body: JSON.stringify({ slug: "all-177-bundle", email: trimmed }),
       });
-      const data = (await res.json()) as { invoiceUrl?: string; orderId?: string };
+      const data = (await res.json()) as {
+        invoiceUrl?: string;
+        orderId?: string;
+        error?: string;
+      };
       if (res.ok && data.invoiceUrl) {
         setActiveOrderId(data.orderId || null);
-        setOpenUrl(data.invoiceUrl);
+        setPaymentUrl(data.invoiceUrl);
+        return;
+      }
+      if (!res.ok) {
+        setEmailError(data.error || "Unable to start bundle checkout.");
         return;
       }
     } catch {
-      // Fall back to static payment link
+      // Fall back to static payment link only on unexpected network failure
     } finally {
       setLoading(false);
     }
     setActiveOrderId(null);
-    setOpenUrl(fallbackUrl);
+    setPaymentUrl(fallbackUrl);
   };
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => void handleOpenBundle()}
-        disabled={loading}
-        className={className}
-      >
-        {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin text-amber-300" />
-        ) : (
-          <Crown className="h-4 w-4 text-amber-300" />
-        )}
+      <button type="button" onClick={() => setModalOpen(true)} className={className}>
+        <Crown className="h-4 w-4 text-amber-300" />
         <span>{displayLabel}</span>
       </button>
 
       {mounted &&
-        openUrl &&
+        modalOpen &&
         createPortal(
           <div
             className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-md sm:p-6"
-            onClick={() => setOpenUrl(null)}
+            onClick={handleClose}
           >
             <div
               className="glass-header relative flex w-full max-w-[410px] flex-col overflow-hidden rounded-3xl"
@@ -117,18 +132,20 @@ export function BundleButton({ label, className = "" }: BundleButtonProps) {
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <a
-                    href={openUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="glass-pill inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:text-white"
-                  >
-                    <ExternalLink className="h-3 w-3" />
-                    New Tab
-                  </a>
+                  {paymentUrl && (
+                    <a
+                      href={paymentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="glass-pill inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:text-white"
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      New Tab
+                    </a>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setOpenUrl(null)}
+                    onClick={handleClose}
                     aria-label="Close bundle checkout modal"
                     className="rounded-lg border border-white/15 bg-white/10 p-1.5 text-slate-200 transition hover:bg-white/20 hover:text-white"
                   >
@@ -137,29 +154,69 @@ export function BundleButton({ label, className = "" }: BundleButtonProps) {
                 </div>
               </div>
 
-              {activeOrderId && (
-                <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-amber-500/10 px-5 py-2 text-[11px]">
-                  <span className="truncate text-slate-200">
-                    Order: <code className="font-semibold text-amber-300">{activeOrderId}</code>
-                  </span>
-                  <Link
-                    href={`/orders?orderId=${encodeURIComponent(activeOrderId)}`}
-                    onClick={() => setOpenUrl(null)}
-                    className="shrink-0 font-semibold text-emerald-300 hover:underline"
+              {!paymentUrl ? (
+                <form onSubmit={(e) => void handleStartCheckout(e)} className="p-6">
+                  <div className="flex items-center gap-2.5 text-amber-200">
+                    <Mail className="h-5 w-5" />
+                    <p className="text-sm font-semibold text-white">Enter your email to continue</p>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                    Required so you can track payment status and download your bundle anytime on the
+                    Orders page.
+                  </p>
+                  <input
+                    type="email"
+                    required
+                    autoFocus
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (emailError) setEmailError(null);
+                    }}
+                    placeholder="you@example.com"
+                    className="glass-input mt-4 w-full rounded-xl px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-slate-400 focus:ring-2 focus:ring-amber-400/50"
+                  />
+                  {emailError && (
+                    <p className="mt-2.5 rounded-xl border border-amber-400/30 bg-amber-500/10 p-2.5 text-xs text-amber-200">
+                      {emailError}
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500 px-4 py-3 text-sm font-bold text-slate-950 shadow-lg transition hover:brightness-110 disabled:opacity-60"
                   >
-                    Track Status →
-                  </Link>
-                </div>
-              )}
+                    {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+                    Continue to Crypto Checkout (${priceStr})
+                  </button>
+                </form>
+              ) : (
+                <>
+                  {activeOrderId && (
+                    <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-amber-500/10 px-5 py-2 text-[11px]">
+                      <span className="truncate text-slate-200">
+                        Order: <code className="font-semibold text-amber-300">{activeOrderId}</code>
+                      </span>
+                      <Link
+                        href={`/orders?orderId=${encodeURIComponent(activeOrderId)}`}
+                        onClick={handleClose}
+                        className="shrink-0 font-semibold text-emerald-300 hover:underline"
+                      >
+                        Track Status →
+                      </Link>
+                    </div>
+                  )}
 
-              <div className="h-[696px] max-h-[84vh] w-full bg-white">
-                <iframe
-                  src={toEmbedUrl(openUrl)}
-                  title="NOWPayments Checkout — All 177 Templates Bundle"
-                  className="h-full w-full border-0"
-                  allow="clipboard-write"
-                />
-              </div>
+                  <div className="h-[696px] max-h-[84vh] w-full bg-white">
+                    <iframe
+                      src={toEmbedUrl(paymentUrl)}
+                      title="NOWPayments Checkout — All 177 Templates Bundle"
+                      className="h-full w-full border-0"
+                      allow="clipboard-write"
+                    />
+                  </div>
+                </>
+              )}
             </div>
           </div>,
           document.body

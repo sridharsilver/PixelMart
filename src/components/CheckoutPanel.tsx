@@ -63,6 +63,12 @@ export function CheckoutPanel({
 
   const handleCrypto = async () => {
     setError(null);
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError("Please enter a valid email address so you can track & download your order anytime.");
+      return;
+    }
+
     const staticOverrideUrl = (process.env.NEXT_PUBLIC_CRYPTO_PAYMENT_URL || "").trim();
     if (staticOverrideUrl) {
       setActiveOrderId(null);
@@ -75,7 +81,7 @@ export function CheckoutPanel({
       const res = await fetch("/api/payments/crypto/create-invoice", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, email: email.trim() || undefined }),
+        body: JSON.stringify({ slug, email: trimmedEmail }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -118,9 +124,13 @@ export function CheckoutPanel({
         <div className="mt-6 space-y-3">
           <input
             type="email"
+            required
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email for instant order tracking"
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error) setError(null);
+            }}
+            placeholder="Your email (required for order tracking) *"
             className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-400"
           />
 

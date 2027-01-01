@@ -28,9 +28,15 @@ export async function POST(req: Request) {
 
     const body = (await req.json()) as { slug?: string; email?: string };
     const slug = body.slug?.trim();
-    const email = body.email?.trim() || null;
+    const email = (body.email || "").trim().toLowerCase();
     if (!slug) {
       return NextResponse.json({ error: "Missing template slug." }, { status: 400 });
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json(
+        { error: "Please provide a valid email address for order tracking." },
+        { status: 400 }
+      );
     }
 
     const isBundle = slug === "all-177-bundle";

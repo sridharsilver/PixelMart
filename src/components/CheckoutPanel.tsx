@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2, Coins, ExternalLink, Loader2, Lock, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CheckCircle2, Coins, ExternalLink, Loader2, Lock, ShieldCheck, X } from "lucide-react";
 
 interface CheckoutPanelProps {
   slug: string;
@@ -9,6 +9,21 @@ interface CheckoutPanelProps {
   price: number;
   sizeLabel: string;
   liveDemoUrl?: string | null;
+}
+
+const DEFAULT_PAYMENT_URL = "https://nowpayments.io/payment/?iid=5239509745";
+
+function toEmbedUrl(paymentUrl: string): string {
+  try {
+    const parsed = new URL(paymentUrl);
+    const iid = parsed.searchParams.get("iid");
+    if (iid && parsed.hostname.includes("nowpayments.io")) {
+      return `https://nowpayments.io/embeds/payment-widget?iid=${encodeURIComponent(iid)}`;
+    }
+  } catch {
+    // Fallback to raw URL
+  }
+  return paymentUrl;
 }
 
 export function CheckoutPanel({
@@ -21,15 +36,24 @@ export function CheckoutPanel({
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paymentModalUrl, setPaymentModalUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!paymentModalUrl) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPaymentModalUrl(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [paymentModalUrl]);
 
   const handleCrypto = async () => {
     setError(null);
     const directPaymentUrl = (
-      process.env.NEXT_PUBLIC_CRYPTO_PAYMENT_URL ||
-      "https://nowpayments.io/payment/?iid=5239509745"
+      process.env.NEXT_PUBLIC_CRYPTO_PAYMENT_URL || DEFAULT_PAYMENT_URL
     ).trim();
     if (directPaymentUrl) {
-      window.open(directPaymentUrl, "_blank", "noopener,noreferrer");
+      setPaymentModalUrl(directPaymentUrl);
       return;
     }
 
@@ -45,7 +69,8 @@ export function CheckoutPanel({
         throw new Error(data.error || "Unable to start Crypto checkout.");
       }
       if (data.invoiceUrl) {
-        window.location.href = data.invoiceUrl;
+        setPaymentModalUrl(data.invoiceUrl);
+        setLoading(false);
         return;
       }
       throw new Error("Crypto invoice link was not returned.");
@@ -56,81 +81,133 @@ export function CheckoutPanel({
   };
 
   return (
-    <div className="glass-panel rounded-3xl p-6 sm:p-7">
-      <div className="flex items-baseline justify-between">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-cyan-300">
-            Single Template Package
-          </p>
-          <p className="mt-1.5 bg-gradient-to-r from-white to-indigo-200 bg-clip-text text-4xl font-extrabold text-transparent">
-            ${price.toFixed(2)}
-          </p>
+    <>
+      <div className="glass-panel rounded-3xl p-6 sm:p-7">
+        <div className="flex items-baseline justify-between">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-cyan-300">
+              Single Template Package
+            </p>
+            <p className="mt-1.5 bg-gradient-to-r from-white to-indigo-200 bg-clip-text text-4xl font-extrabold text-transparent">
+              ${price.toFixed(2)}
+            </p>
+          </div>
+          <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
+            One-time fee
+          </span>
         </div>
-        <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
-          One-time fee
-        </span>
-      </div>
 
-      <p className="mt-3 text-xs leading-relaxed text-slate-300/80">
-        {heading} · Archive size: <span className="text-white">{sizeLabel}</span>
-      </p>
+        <p className="mt-3 text-xs leading-relaxed text-slate-300/80">
+          {heading} · Archive size: <span className="text-white">{sizeLabel}</span>
+        </p>
 
-      <div className="mt-6 space-y-3">
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email for order tracking (optional)"
-          className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-400"
-        />
+        <div className="mt-6 space-y-3">
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Email for order tracking (optional)"
+            className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-400"
+          />
 
-        <button
-          type="button"
-          onClick={handleCrypto}
-          disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/35 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {loading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Coins className="h-4 w-4" />
-          )}
-          Pay ${price.toFixed(2)} with Crypto
-        </button>
-
-        {liveDemoUrl && (
-          <a
-            href={liveDemoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="glass-pill flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition hover:border-cyan-400/60 hover:bg-white/15"
+          <button
+            type="button"
+            onClick={handleCrypto}
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/35 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <ExternalLink className="h-4 w-4 text-cyan-300" />
-            Live Demo Preview
-          </a>
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Coins className="h-4 w-4" />
+            )}
+            Pay ${price.toFixed(2)} with Crypto
+          </button>
+
+          {liveDemoUrl && (
+            <a
+              href={liveDemoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-pill flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition hover:border-cyan-400/60 hover:bg-white/15"
+            >
+              <ExternalLink className="h-4 w-4 text-cyan-300" />
+              Live Demo Preview
+            </a>
+          )}
+        </div>
+
+        {error && (
+          <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-200">
+            {error}
+          </div>
         )}
+
+        <ul className="mt-6 space-y-3 border-t border-white/10 pt-5 text-xs text-slate-300">
+          <li className="flex items-center gap-2.5">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+            Instant ZIP archive download after confirmation
+          </li>
+          <li className="flex items-center gap-2.5">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-cyan-300" />
+            Time-limited signed download link (24 hours)
+          </li>
+          <li className="flex items-center gap-2.5">
+            <Lock className="h-4 w-4 shrink-0 text-indigo-300" />
+            NOWPayments encrypted checkout (300+ coins)
+          </li>
+        </ul>
       </div>
 
-      {error && (
-        <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-200">
-          {error}
+      {/* In-Page Glassmorphism Payment Modal */}
+      {paymentModalUrl && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-md sm:p-6"
+          onClick={() => setPaymentModalUrl(null)}
+        >
+          <div
+            className="glass-header relative flex w-full max-w-lg flex-col overflow-hidden rounded-3xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+              <div className="min-w-0 pr-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                  Crypto Checkout · ${price.toFixed(2)}
+                </p>
+                <p className="truncate text-sm font-bold text-white">{heading}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <a
+                  href={paymentModalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="glass-pill inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:text-white"
+                >
+                  <ExternalLink className="h-3 w-3" />
+                  New Tab
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPaymentModalUrl(null)}
+                  aria-label="Close payment modal"
+                  className="rounded-lg border border-white/15 bg-white/10 p-1.5 text-slate-200 transition hover:bg-white/20 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="h-[680px] max-h-[82vh] w-full bg-white">
+              <iframe
+                src={toEmbedUrl(paymentModalUrl)}
+                title={`NOWPayments Checkout — ${heading}`}
+                className="h-full w-full border-0"
+                allow="clipboard-write"
+              />
+            </div>
+          </div>
         </div>
       )}
-
-      <ul className="mt-6 space-y-3 border-t border-white/10 pt-5 text-xs text-slate-300">
-        <li className="flex items-center gap-2.5">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-          Instant ZIP archive download after confirmation
-        </li>
-        <li className="flex items-center gap-2.5">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-cyan-300" />
-          Time-limited signed download link (24 hours)
-        </li>
-        <li className="flex items-center gap-2.5">
-          <Lock className="h-4 w-4 shrink-0 text-indigo-300" />
-          NOWPayments encrypted checkout (300+ coins)
-        </li>
-      </ul>
-    </div>
+    </>
   );
 }

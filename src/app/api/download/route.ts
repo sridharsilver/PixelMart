@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getTemplateBySlug } from "@/lib/catalog";
+import { createR2PresignedDownloadUrl, isR2SigningConfigured } from "@/lib/r2";
 import { verifyDownloadToken } from "@/lib/tokens";
 
 export const runtime = "edge";
@@ -22,14 +23,28 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Template not found." }, { status: 404 });
   }
 
-  // Edge-compatible delivery: redirect to Cloudflare R2 / object storage base URL.
-  // Set R2_DOWNLOAD_BASE_URL in Cloudflare Pages environment variables.
+  // Preferred: short-lived (5 min) SigV4 presigned URL directly from private R2 bucket.
+  if (isR2SigningConfigured()) {
+    try {
+      const signedUrl = await createR2PresignedDownloadUrl(template.zipFile, 300);
+      return NextResponse.redirect(signedUrl, {
+        status: 302,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      });
+    } catch (err) {
+      console.error("R2 presign error:", err);
+      return NextResponse.json({ error: "Unable to generate download link." }, { status: 500 });
+    }
+  }
+
+  // Fallback until R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY are configured in Vercel.
   const r2Base = (process.env.R2_DOWNLOAD_BASE_URL || "").replace(/\/$/, "");
   if (!r2Base) {
     return NextResponse.json(
       {
-        error:
-          "Archive storage is not configured yet. Upload the ZIP archives to Cloudflare R2 and set R2_DOWNLOAD_BASE_URL.",
+        error: "Archive storage is not configured yet. Set R2 credentials in environment variables.",
       },
       { status: 503 }
     );

@@ -71,7 +71,7 @@ export async function createOrder(input: {
   invoiceId?: string | null;
 }): Promise<void> {
   await d1Query(
-    `INSERT INTO orders (order_id, slug, heading, email, amount_usd, provider, invoice_id, status)
+    `INSERT INTO pixamart_orders (order_id, slug, heading, email, amount_usd, provider, invoice_id, status)
      VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`,
     [
       input.orderId,
@@ -87,7 +87,7 @@ export async function createOrder(input: {
 
 export async function getOrderById(orderId: string): Promise<OrderRecord | null> {
   const rows = await d1Query<OrderRecord>(
-    `SELECT * FROM orders WHERE order_id = ? LIMIT 1`,
+    `SELECT * FROM pixamart_orders WHERE order_id = ? LIMIT 1`,
     [orderId.trim()]
   );
   return rows[0] || null;
@@ -95,7 +95,7 @@ export async function getOrderById(orderId: string): Promise<OrderRecord | null>
 
 export async function getOrdersByEmail(email: string): Promise<OrderRecord[]> {
   return d1Query<OrderRecord>(
-    `SELECT * FROM orders WHERE email = ? ORDER BY created_at DESC LIMIT 20`,
+    `SELECT * FROM pixamart_orders WHERE email = ? ORDER BY created_at DESC LIMIT 20`,
     [email.trim().toLowerCase()]
   );
 }
@@ -106,7 +106,7 @@ export async function markOrderPaid(input: {
   downloadToken: string;
 }): Promise<void> {
   await d1Query(
-    `UPDATE orders
+    `UPDATE pixamart_orders
      SET status = 'paid',
          payment_id = COALESCE(?, payment_id),
          download_token = ?,
@@ -118,7 +118,7 @@ export async function markOrderPaid(input: {
 
 export async function markOrderStatus(orderId: string, status: "pending" | "failed"): Promise<void> {
   await d1Query(
-    `UPDATE orders SET status = ?, updated_at = datetime('now') WHERE order_id = ?`,
+    `UPDATE pixamart_orders SET status = ?, updated_at = datetime('now') WHERE order_id = ?`,
     [status, orderId]
   );
 }

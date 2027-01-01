@@ -1,7 +1,8 @@
--- Cloudflare D1 Schema for PixelMart Orders
--- Run once in Cloudflare Dashboard -> D1 -> Console (or via wrangler d1 execute)
+-- Cloudflare D1 Schema for PixelMart Orders (reuses existing D1 database "generaldb")
+-- Table prefix: pixamart
+-- Run once in Cloudflare Dashboard -> D1 -> generaldb -> Console
 
-CREATE TABLE IF NOT EXISTS orders (
+CREATE TABLE IF NOT EXISTS pixamart_orders (
   order_id TEXT PRIMARY KEY,
   slug TEXT NOT NULL,
   heading TEXT NOT NULL,
@@ -16,5 +17,5 @@ CREATE TABLE IF NOT EXISTS orders (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-CREATE INDEX IF NOT EXISTS idx_orders_email ON orders(email);
-CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+CREATE INDEX IF NOT EXISTS idx_pixamart_orders_email ON pixamart_orders(email);
+CREATE INDEX IF NOT EXISTS idx_pixamart_orders_status ON pixamart_orders(status);

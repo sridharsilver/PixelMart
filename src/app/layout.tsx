@@ -9,7 +9,9 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.pixelmart.download")
+  .trim()
+  .replace(/\/$/, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -18,13 +20,44 @@ export const metadata: Metadata = {
     template: "%s | PixelMart",
   },
   description:
-    "Browse 177 responsive HTML5, CSS3, and Bootstrap website templates across 20 niches. Instant ZIP download for $9.99 via Crypto (USDT, BTC, ETH, SOL).",
+    "Browse 177 responsive HTML5, CSS3, and Bootstrap website templates across 20 niches. Preview live demos and get instant ZIP downloads for $9.99 via Crypto.",
+  keywords: [
+    "HTML5 website templates",
+    "Bootstrap 5 templates",
+    "responsive website templates",
+    "business HTML template",
+    "agency website template",
+    "eCommerce HTML template",
+    "landing page template",
+    "buy website templates with crypto",
+    "PixelMart",
+  ],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     siteName: "PixelMart",
-    title: "PixelMart – Responsive HTML5 & Bootstrap Website Templates",
+    url: siteUrl,
+    title: "PixelMart – 177 Responsive HTML5 & Bootstrap Website Templates",
     description:
-      "177 modern website template packages across 20 categories. Flat $9.99 each with instant Crypto checkout.",
+      "177 modern website template packages across 20 categories. Live demos & instant ZIP download for $9.99 each or $199 for all 177.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PixelMart – 177 Responsive HTML5 & Bootstrap Templates",
+    description:
+      "Preview live demos and download responsive HTML5, CSS3 & Bootstrap website templates for $9.99 each.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
 };
 

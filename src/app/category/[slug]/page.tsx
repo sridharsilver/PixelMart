@@ -27,6 +27,14 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   return {
     title: `${category.name} HTML5 Website Templates ($9.99)`,
     description: `Explore ${category.count} responsive ${category.name} HTML5 & Bootstrap website templates. Instant ZIP download via Crypto for $9.99 each.`,
+    alternates: {
+      canonical: `/category/${category.slug}`,
+    },
+    openGraph: {
+      title: `${category.name} HTML5 Website Templates | PixelMart`,
+      description: `Explore ${category.count} responsive ${category.name} HTML5 & Bootstrap website templates with live demos.`,
+      url: `/category/${category.slug}`,
+    },
   };
 }
 
@@ -37,9 +45,40 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   const templates = getTemplateCardsByCategory(slug);
   const allCategories = getAllCategories();
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.pixelmart.download")
+    .trim()
+    .replace(/\/$/, "");
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: `${category.name} Website Templates`,
+        description: `Browse ${category.count} responsive ${category.name} HTML5 & Bootstrap website templates.`,
+        url: `${siteUrl}/category/${category.slug}`,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: category.name,
+            item: `${siteUrl}/category/${category.slug}`,
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Link
         href="/"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 transition hover:text-cyan-300"

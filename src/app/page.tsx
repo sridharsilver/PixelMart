@@ -6,9 +6,34 @@ import { BundleButton } from "@/components/BundleCard";
 export default function HomePage() {
   const templates = getAllTemplateCards();
   const categories = getAllCategories();
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.pixelmart.download")
+    .trim()
+    .replace(/\/$/, "");
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: "PixelMart",
+        url: siteUrl,
+      },
+      {
+        "@type": "WebSite",
+        name: "PixelMart",
+        url: siteUrl,
+        description:
+          "177 responsive HTML5, CSS3, and Bootstrap website templates across 20 niches with live demos and instant ZIP downloads.",
+      },
+    ],
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Hero */}
       <section className="mx-auto max-w-7xl px-4 pb-6 pt-12 sm:px-6 sm:pt-16 lg:px-8">
         <div className="glass-panel relative overflow-hidden rounded-[2rem] px-6 py-14 text-center sm:px-12 sm:py-20">

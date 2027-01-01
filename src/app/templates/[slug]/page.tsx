@@ -30,10 +30,21 @@ export async function generateMetadata({ params }: TemplatePageProps): Promise<M
   return {
     title: template.heading,
     description: template.description,
+    alternates: {
+      canonical: `/templates/${template.slug}`,
+    },
     openGraph: {
+      type: "website",
       title: template.heading,
       description: template.description,
-      images: [{ url: template.previewImage }],
+      url: `/templates/${template.slug}`,
+      images: [{ url: template.previewImage, alt: template.heading }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: template.heading,
+      description: template.description,
+      images: [template.previewImage],
     },
   };
 }
@@ -47,9 +58,55 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
   const { intro, outro } = parseDescriptionParagraphs(template.full_description);
   const demoBase = (process.env.NEXT_PUBLIC_DEMO_BASE_URL || "").replace(/\/$/, "");
   const liveDemoUrl = demoBase ? `/demo/${template.slug}` : null;
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.pixelmart.download")
+    .trim()
+    .replace(/\/$/, "");
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        name: template.heading,
+        description: template.description,
+        image: `${siteUrl}${template.previewImage}`,
+        category: template.category,
+        brand: { "@type": "Brand", name: "PixelMart" },
+        offers: {
+          "@type": "Offer",
+          url: `${siteUrl}/templates/${template.slug}`,
+          priceCurrency: "USD",
+          price: template.price.toFixed(2),
+          availability: "https://schema.org/InStock",
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: template.category,
+            item: `${siteUrl}/category/${template.categorySlug}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: template.heading,
+            item: `${siteUrl}/templates/${template.slug}`,
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Breadcrumb */}
       <nav className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
         <Link href="/" className="inline-flex items-center gap-1 transition hover:text-cyan-300">

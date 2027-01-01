@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { CheckCircle2, Coins, ExternalLink, Loader2, Lock, ShieldCheck, X } from "lucide-react";
 
 interface CheckoutPanelProps {
@@ -11,8 +12,6 @@ interface CheckoutPanelProps {
   sizeLabel: string;
   liveDemoUrl?: string | null;
 }
-
-const DEFAULT_PAYMENT_URL = "https://nowpayments.io/payment/?iid=5239509745";
 
 function toEmbedUrl(paymentUrl: string): string {
   try {
@@ -38,6 +37,7 @@ export function CheckoutPanel({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [paymentModalUrl, setPaymentModalUrl] = useState<string | null>(null);
+  const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -60,11 +60,10 @@ export function CheckoutPanel({
 
   const handleCrypto = async () => {
     setError(null);
-    const directPaymentUrl = (
-      process.env.NEXT_PUBLIC_CRYPTO_PAYMENT_URL || DEFAULT_PAYMENT_URL
-    ).trim();
-    if (directPaymentUrl) {
-      setPaymentModalUrl(directPaymentUrl);
+    const staticOverrideUrl = (process.env.NEXT_PUBLIC_CRYPTO_PAYMENT_URL || "").trim();
+    if (staticOverrideUrl) {
+      setActiveOrderId(null);
+      setPaymentModalUrl(staticOverrideUrl);
       return;
     }
 
@@ -80,6 +79,7 @@ export function CheckoutPanel({
         throw new Error(data.error || "Unable to start Crypto checkout.");
       }
       if (data.invoiceUrl) {
+        setActiveOrderId(data.orderId || null);
         setPaymentModalUrl(data.invoiceUrl);
         setLoading(false);
         return;
@@ -117,7 +117,7 @@ export function CheckoutPanel({
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email for order tracking (optional)"
+            placeholder="Email for instant order tracking"
             className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-400"
           />
 
@@ -210,7 +210,7 @@ export function CheckoutPanel({
           </li>
           <li className="flex items-center gap-2.5">
             <ShieldCheck className="h-4 w-4 shrink-0 text-cyan-300" />
-            Time-limited signed download link (24 hours)
+            Track status anytime on the Orders page
           </li>
           <li className="flex items-center gap-2.5">
             <Lock className="h-4 w-4 shrink-0 text-indigo-300" />
@@ -259,7 +259,22 @@ export function CheckoutPanel({
                 </div>
               </div>
 
-              <div className="h-[696px] max-h-[84vh] w-full bg-white">
+              {activeOrderId && (
+                <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-indigo-500/10 px-5 py-2 text-[11px]">
+                  <span className="truncate text-slate-200">
+                    Order: <code className="font-semibold text-cyan-300">{activeOrderId}</code>
+                  </span>
+                  <Link
+                    href={`/orders?orderId=${encodeURIComponent(activeOrderId)}`}
+                    onClick={() => setPaymentModalUrl(null)}
+                    className="shrink-0 font-semibold text-emerald-300 hover:underline"
+                  >
+                    Track Status →
+                  </Link>
+                </div>
+              )}
+
+              <div className="h-[696px] max-h-[80vh] w-full bg-white">
                 <iframe
                   src={toEmbedUrl(paymentModalUrl)}
                   title={`NOWPayments Checkout — ${heading}`}

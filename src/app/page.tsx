@@ -86,7 +86,7 @@ export default function HomePage() {
               <p className="mt-0.5 text-[11px] font-medium text-slate-300/80">Flat Price</p>
             </div>
             <div className="glass-pill rounded-2xl px-4 py-3.5">
-              <p className="text-xl font-extrabold text-indigo-300">300+</p>
+              <p className="text-xl font-extrabold text-indigo-300">5+</p>
               <p className="mt-0.5 text-[11px] font-medium text-slate-300/80">Crypto Coins</p>
             </div>
             <div className="glass-pill rounded-2xl px-4 py-3.5">
@@ -98,7 +98,7 @@ export default function HomePage() {
           <div className="relative mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-300">
             <span className="inline-flex items-center gap-1.5">
               <Coins className="h-4 w-4 text-amber-400" />
-              USDT, BTC, ETH, SOL
+              USDT, USDC, BTC, ETH, BNB
             </span>
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4 text-indigo-300" />

@@ -135,16 +135,16 @@ export function CheckoutPanel({
             Pay ${price.toFixed(2)} with Crypto
           </button>
 
-          {/* Supported Crypto Coin Badges */}
+          {/* Supported Crypto Coin Badges (matches enabled NOWPayments currencies) */}
           <div className="flex flex-wrap items-center justify-center gap-1.5 py-0.5">
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-semibold text-slate-200">
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-slate-200">
               <svg className="h-3.5 w-3.5" viewBox="0 0 32 32" aria-hidden="true">
                 <circle cx="16" cy="16" r="16" fill="#F7931A" />
                 <text x="16" y="21.5" textAnchor="middle" fill="#fff" fontSize="17" fontWeight="700" fontFamily="system-ui, sans-serif">₿</text>
               </svg>
               BTC
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-semibold text-slate-200">
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-slate-200">
               <svg className="h-3.5 w-3.5" viewBox="0 0 32 32" aria-hidden="true">
                 <circle cx="16" cy="16" r="16" fill="#627EEA" />
                 <polygon points="16,5 23,16.5 16,20.5 9,16.5" fill="#fff" fillOpacity="0.92" />
@@ -152,35 +152,29 @@ export function CheckoutPanel({
               </svg>
               ETH
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-semibold text-slate-200">
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-slate-200">
+              <svg className="h-3.5 w-3.5" viewBox="0 0 32 32" aria-hidden="true">
+                <circle cx="16" cy="16" r="16" fill="#F3BA2F" />
+                <polygon points="16,7 20,11 16,15 12,11" fill="#fff" />
+                <polygon points="10,13 13,16 10,19 7,16" fill="#fff" />
+                <polygon points="22,13 25,16 22,19 19,16" fill="#fff" />
+                <polygon points="16,17 20,21 16,25 12,21" fill="#fff" />
+              </svg>
+              BNB
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-slate-200">
               <svg className="h-3.5 w-3.5" viewBox="0 0 32 32" aria-hidden="true">
                 <circle cx="16" cy="16" r="16" fill="#26A17B" />
                 <text x="16" y="21.5" textAnchor="middle" fill="#fff" fontSize="17" fontWeight="700" fontFamily="system-ui, sans-serif">₮</text>
               </svg>
               USDT
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-semibold text-slate-200">
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-slate-200">
               <svg className="h-3.5 w-3.5" viewBox="0 0 32 32" aria-hidden="true">
-                <defs>
-                  <linearGradient id="solGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#00FFA3" />
-                    <stop offset="100%" stopColor="#DC1FFF" />
-                  </linearGradient>
-                </defs>
-                <circle cx="16" cy="16" r="16" fill="#131624" />
-                <path d="M9.5 11.2h11.3l1.7-2H11.2zm0 5.8h11.3l1.7-2H11.2zm13 5.8H11.2l-1.7-2h11.3z" fill="url(#solGrad)" />
+                <circle cx="16" cy="16" r="16" fill="#2775CA" />
+                <text x="16" y="21.5" textAnchor="middle" fill="#fff" fontSize="16" fontWeight="700" fontFamily="system-ui, sans-serif">$</text>
               </svg>
-              SOL
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-semibold text-slate-200">
-              <svg className="h-3.5 w-3.5" viewBox="0 0 32 32" aria-hidden="true">
-                <circle cx="16" cy="16" r="16" fill="#345D9D" />
-                <text x="16" y="21.5" textAnchor="middle" fill="#fff" fontSize="17" fontWeight="700" fontFamily="system-ui, sans-serif">Ł</text>
-              </svg>
-              LTC
-            </span>
-            <span className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-semibold text-cyan-300">
-              +300
+              USDC
             </span>
           </div>
 
@@ -214,7 +208,7 @@ export function CheckoutPanel({
           </li>
           <li className="flex items-center gap-2.5">
             <Lock className="h-4 w-4 shrink-0 text-indigo-300" />
-            NOWPayments encrypted checkout (300+ coins)
+            NOWPayments encrypted crypto checkout
           </li>
         </ul>
       </div>

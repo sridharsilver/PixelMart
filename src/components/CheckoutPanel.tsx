@@ -83,6 +83,8 @@ export function CheckoutPanel({
         {liveDemoUrl && (
           <a
             href={liveDemoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="glass-pill flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition hover:border-cyan-400/60 hover:bg-white/15"
           >
             <ExternalLink className="h-4 w-4 text-cyan-300" />

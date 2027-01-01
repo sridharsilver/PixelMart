@@ -56,6 +56,9 @@ interface AdminStatsPayload {
     viewsToday: number;
     views7d: number;
     viewsTotal: number;
+    uniqueToday: number;
+    unique7d: number;
+    uniqueTotal: number;
     demoViews7d: number;
     checkoutClicks7d: number;
   };
@@ -373,12 +376,12 @@ export function AdminDashboard() {
 
         <div className="glass-card rounded-2xl p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Views Today</span>
+            <span>Unique Today</span>
             <Eye className="h-4 w-4 text-cyan-400" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-white">{stats?.traffic.viewsToday || 0}</p>
+          <p className="mt-2 text-2xl font-bold text-white">{stats?.traffic.uniqueToday || 0}</p>
           <p className="mt-1 text-[11px] text-cyan-300">
-            {stats?.traffic.views7d || 0} in last 7d
+            {stats?.traffic.unique7d || 0} unique (7d) · {stats?.traffic.viewsToday || 0} views today
           </p>
         </div>
 

@@ -27,8 +27,10 @@ CREATE TABLE IF NOT EXISTS pixamart_pageviews (
   slug TEXT,
   country TEXT,
   referrer TEXT,
+  visitor_id TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_pixamart_pv_created ON pixamart_pageviews(created_at);
 CREATE INDEX IF NOT EXISTS idx_pixamart_pv_path ON pixamart_pageviews(path);
+CREATE INDEX IF NOT EXISTS idx_pixamart_pv_visitor ON pixamart_pageviews(visitor_id);

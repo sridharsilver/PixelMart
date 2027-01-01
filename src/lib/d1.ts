@@ -137,6 +137,9 @@ export interface TrafficSummary {
   viewsToday: number;
   views7d: number;
   viewsTotal: number;
+  uniqueToday: number;
+  unique7d: number;
+  uniqueTotal: number;
   demoViews7d: number;
   checkoutClicks7d: number;
 }
@@ -164,16 +167,18 @@ export async function recordPageView(input: {
   slug?: string | null;
   country?: string | null;
   referrer?: string | null;
+  visitorId?: string | null;
 }): Promise<void> {
   await d1Query(
-    `INSERT INTO pixamart_pageviews (path, event_type, slug, country, referrer)
-     VALUES (?, ?, ?, ?, ?)`,
+    `INSERT INTO pixamart_pageviews (path, event_type, slug, country, referrer, visitor_id)
+     VALUES (?, ?, ?, ?, ?, ?)`,
     [
       input.path.slice(0, 200),
       input.eventType || "pageview",
       input.slug ? input.slug.slice(0, 120) : null,
       input.country ? input.country.slice(0, 16) : null,
       input.referrer ? input.referrer.slice(0, 250) : null,
+      input.visitorId ? input.visitorId.slice(0, 32) : null,
     ]
   );
 }
@@ -245,6 +250,9 @@ export async function getAdminDashboardData(opts?: {
     viewsToday: 0,
     views7d: 0,
     viewsTotal: 0,
+    uniqueToday: 0,
+    unique7d: 0,
+    uniqueTotal: 0,
     demoViews7d: 0,
     checkoutClicks7d: 0,
   };
@@ -258,6 +266,9 @@ export async function getAdminDashboardData(opts?: {
       views_today: number;
       views_7d: number;
       views_total: number;
+      unique_today: number;
+      unique_7d: number;
+      unique_total: number;
       demo_views_7d: number;
       checkout_clicks_7d: number;
     }>(`
@@ -265,6 +276,9 @@ export async function getAdminDashboardData(opts?: {
         COALESCE(SUM(CASE WHEN event_type = 'pageview' AND date(created_at) = date('now') THEN 1 ELSE 0 END), 0) AS views_today,
         COALESCE(SUM(CASE WHEN event_type = 'pageview' AND created_at >= datetime('now', '-7 days') THEN 1 ELSE 0 END), 0) AS views_7d,
         COALESCE(SUM(CASE WHEN event_type = 'pageview' THEN 1 ELSE 0 END), 0) AS views_total,
+        COUNT(DISTINCT CASE WHEN event_type = 'pageview' AND date(created_at) = date('now') AND visitor_id IS NOT NULL THEN visitor_id END) AS unique_today,
+        COUNT(DISTINCT CASE WHEN event_type = 'pageview' AND created_at >= datetime('now', '-7 days') AND visitor_id IS NOT NULL THEN visitor_id END) AS unique_7d,
+        COUNT(DISTINCT CASE WHEN event_type = 'pageview' AND visitor_id IS NOT NULL THEN visitor_id END) AS unique_total,
         COALESCE(SUM(CASE WHEN event_type = 'demo_view' AND created_at >= datetime('now', '-7 days') THEN 1 ELSE 0 END), 0) AS demo_views_7d,
         COALESCE(SUM(CASE WHEN event_type = 'checkout_click' AND created_at >= datetime('now', '-7 days') THEN 1 ELSE 0 END), 0) AS checkout_clicks_7d
       FROM pixamart_pageviews
@@ -274,6 +288,9 @@ export async function getAdminDashboardData(opts?: {
       viewsToday: Number(pr?.views_today || 0),
       views7d: Number(pr?.views_7d || 0),
       viewsTotal: Number(pr?.views_total || 0),
+      uniqueToday: Number(pr?.unique_today || 0),
+      unique7d: Number(pr?.unique_7d || 0),
+      uniqueTotal: Number(pr?.unique_total || 0),
       demoViews7d: Number(pr?.demo_views_7d || 0),
       checkoutClicks7d: Number(pr?.checkout_clicks_7d || 0),
     };

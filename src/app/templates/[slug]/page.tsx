@@ -138,20 +138,22 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
 
         {/* Right: Checkout Box */}
         <aside className="lg:col-span-4">
-          <CheckoutPanel
-            slug={template.slug}
-            heading={template.heading}
-            price={template.price}
-            sizeLabel={template.sizeLabel}
-            liveDemoUrl={liveDemoUrl}
-          />
-          <p className="mt-4 text-center text-xs text-slate-400">
-            By purchasing, you agree to our{" "}
-            <Link href="/license" className="text-indigo-300 underline hover:text-cyan-300">
-              License & Attribution terms
-            </Link>
-            .
-          </p>
+          <div className="sticky top-24 space-y-4">
+            <CheckoutPanel
+              slug={template.slug}
+              heading={template.heading}
+              price={template.price}
+              sizeLabel={template.sizeLabel}
+              liveDemoUrl={liveDemoUrl}
+            />
+            <p className="text-center text-xs text-slate-400">
+              By purchasing, you agree to our{" "}
+              <Link href="/license" className="text-indigo-300 underline hover:text-cyan-300">
+                License & Attribution terms
+              </Link>
+              .
+            </p>
+          </div>
         </aside>
       </div>
 

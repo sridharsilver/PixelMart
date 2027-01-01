@@ -46,7 +46,7 @@ export function CheckoutPanel({
   };
 
   return (
-    <div className="glass-panel sticky top-24 rounded-3xl p-6 sm:p-7">
+    <div className="glass-panel rounded-3xl p-6 sm:p-7">
       <div className="flex items-baseline justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-widest text-cyan-300">

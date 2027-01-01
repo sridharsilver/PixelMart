@@ -1,0 +1,102 @@
+[
+  {
+    "name": "Agency",
+    "slug": "agency",
+    "count": 45
+  },
+  {
+    "name": "Business",
+    "slug": "business",
+    "count": 17
+  },
+  {
+    "name": "Template",
+    "slug": "template",
+    "count": 15
+  },
+  {
+    "name": "Landing Page",
+    "slug": "landing-page",
+    "count": 12
+  },
+  {
+    "name": "Maintenance & Service",
+    "slug": "maintenance-and-service",
+    "count": 12
+  },
+  {
+    "name": "Restaurants & Food",
+    "slug": "restaurants-and-food",
+    "count": 10
+  },
+  {
+    "name": "Education",
+    "slug": "education",
+    "count": 8
+  },
+  {
+    "name": "Personal",
+    "slug": "personal",
+    "count": 8
+  },
+  {
+    "name": "eCommerce",
+    "slug": "ecommerce",
+    "count": 7
+  },
+  {
+    "name": "Medical & Hospital",
+    "slug": "medical-and-hospital",
+    "count": 7
+  },
+  {
+    "name": "Beauty & Hair",
+    "slug": "beauty-and-hair",
+    "count": 6
+  },
+  {
+    "name": "Nonprofit",
+    "slug": "nonprofit",
+    "count": 6
+  },
+  {
+    "name": "Agriculture & Farming",
+    "slug": "agriculture-and-farming",
+    "count": 5
+  },
+  {
+    "name": "News & Magazine",
+    "slug": "news-and-magazine",
+    "count": 5
+  },
+  {
+    "name": "Travel & Tourism",
+    "slug": "travel-and-tourism",
+    "count": 4
+  },
+  {
+    "name": "Wedding",
+    "slug": "wedding",
+    "count": 4
+  },
+  {
+    "name": "Corporate",
+    "slug": "corporate",
+    "count": 2
+  },
+  {
+    "name": "Templates",
+    "slug": "templates",
+    "count": 2
+  },
+  {
+    "name": "Pro",
+    "slug": "pro",
+    "count": 1
+  },
+  {
+    "name": "Sports",
+    "slug": "sports",
+    "count": 1
+  }
+]

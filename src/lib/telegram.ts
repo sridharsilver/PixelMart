@@ -76,3 +76,23 @@ export async function notifyOrderPaid(input: {
   ].join("\n");
   await sendTelegramAlert(text);
 }
+
+export async function notifyContactMessage(input: {
+  name: string;
+  email: string;
+  orderId?: string | null;
+  topic: string;
+  message: string;
+}): Promise<void> {
+  if (!isTelegramConfigured()) return;
+  const text = [
+    `📩 <b>New Support Message</b>`,
+    `<b>From:</b> ${escapeHtml(input.name)} (${escapeHtml(input.email)})`,
+    `<b>Topic:</b> ${escapeHtml(input.topic)}`,
+    input.orderId ? `<b>Order ID:</b> <code>${escapeHtml(input.orderId)}</code>` : null,
+    `<b>Message:</b>\n${escapeHtml(input.message.slice(0, 1000))}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  await sendTelegramAlert(text);
+}

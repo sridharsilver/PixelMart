@@ -418,3 +418,23 @@ export async function updatePricingSettings(input: PricingSettings): Promise<Pri
 
   return { singlePrice, bundlePrice };
 }
+
+export async function createContactMessage(input: {
+  name: string;
+  email: string;
+  orderId?: string | null;
+  topic: string;
+  message: string;
+}): Promise<void> {
+  await d1Query(
+    `INSERT INTO pixamart_messages (name, email, order_id, topic, message)
+     VALUES (?, ?, ?, ?, ?)`,
+    [
+      input.name.slice(0, 120),
+      input.email.slice(0, 160),
+      input.orderId ? input.orderId.slice(0, 80) : null,
+      input.topic.slice(0, 80),
+      input.message.slice(0, 2000),
+    ]
+  );
+}

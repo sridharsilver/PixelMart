@@ -71,6 +71,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/contact" className="transition hover:text-cyan-300">
+                  Contact Support
+                </Link>
+              </li>
+              <li>
                 <Link href="/license" className="transition hover:text-cyan-300">
                   License & Attribution
                 </Link>

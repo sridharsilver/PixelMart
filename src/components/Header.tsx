@@ -68,10 +68,10 @@ export function Header() {
             Track Order
           </Link>
           <Link
-            href="/license"
+            href="/contact"
             className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
           >
-            License
+            Contact
           </Link>
         </nav>
 

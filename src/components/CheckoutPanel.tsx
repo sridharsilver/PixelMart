@@ -23,6 +23,12 @@ export function CheckoutPanel({
 
   const handleCrypto = async () => {
     setError(null);
+    const directPaymentUrl = (process.env.NEXT_PUBLIC_CRYPTO_PAYMENT_URL || "").trim();
+    if (directPaymentUrl) {
+      window.open(directPaymentUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch("/api/payments/crypto/create-invoice", {

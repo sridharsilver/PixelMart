@@ -6,16 +6,19 @@ import {
   Activity,
   Bell,
   CheckCircle2,
+  ChevronRight,
   Clock,
   DollarSign,
   Eye,
   Globe2,
+  Home,
   Layers3,
   Lock,
   LogOut,
   MousePointerClick,
   RefreshCw,
   Search,
+  Settings,
   ShoppingBag,
   Smartphone,
   XCircle,
@@ -73,6 +76,8 @@ interface AdminStatsPayload {
   daily: Array<{ day: string; views: number; orders: number }>;
 }
 
+type AdminView = "home" | "orders" | "traffic" | "settings";
+
 function formatUtcDate(raw: string): string {
   try {
     const iso = raw.includes("T") ? raw : raw.replace(" ", "T") + "Z";
@@ -98,7 +103,7 @@ export function AdminDashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
-  const [tab, setTab] = useState<"orders" | "traffic" | "settings">("orders");
+  const [view, setView] = useState<AdminView>("home");
   const [statusFilter, setStatusFilter] = useState<"all" | "paid" | "pending" | "failed">("all");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -162,6 +167,13 @@ export function AdminDashboard() {
     void loadStats({ silent: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const switchView = (next: AdminView) => {
+    setView(next);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -271,7 +283,9 @@ export function AdminDashboard() {
           </div>
           <p className="mt-5 text-sm leading-relaxed text-slate-300">
             Add <code className="rounded bg-white/10 px-1.5 py-0.5 text-cyan-300">ADMIN_PASSWORD</code>{" "}
-            in Vercel → Settings → Environment Variables (and <code className="rounded bg-white/10 px-1.5 py-0.5 text-slate-200">.env.local</code> for local testing), then redeploy.
+            in Vercel → Settings → Environment Variables (and{" "}
+            <code className="rounded bg-white/10 px-1.5 py-0.5 text-slate-200">.env.local</code> for
+            local testing), then redeploy.
           </p>
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
             Optional for instant phone alerts: add{" "}
@@ -345,10 +359,114 @@ export function AdminDashboard() {
   }
 
   const maxViews = Math.max(1, ...(stats?.daily.map((d) => d.views) || [1]));
+  const pendingCount = stats?.summary.pendingOrders || 0;
+
+  const navItems: Array<{
+    id: AdminView;
+    label: string;
+    desktopLabel: string;
+    icon: typeof Home;
+    badge?: number;
+  }> = [
+    { id: "home", label: "Home", desktopLabel: "Dashboard", icon: Home },
+    {
+      id: "orders",
+      label: "Orders",
+      desktopLabel: "Orders",
+      icon: ShoppingBag,
+      badge: pendingCount > 0 ? pendingCount : undefined,
+    },
+    { id: "traffic", label: "Traffic", desktopLabel: "Traffic", icon: Eye },
+    { id: "settings", label: "Settings", desktopLabel: "Settings", icon: Settings },
+  ];
+
+  const pageTitles: Record<AdminView, string> = {
+    home: "PM Admin",
+    orders: "Orders",
+    traffic: "Traffic",
+    settings: "Settings",
+  };
+
+  const renderOrderCard = (order: OrderRecord) => {
+    const badgeClass =
+      order.status === "paid"
+        ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-300"
+        : order.status === "failed"
+          ? "border-rose-400/30 bg-rose-500/15 text-rose-300"
+          : "border-amber-400/30 bg-amber-500/15 text-amber-300";
+
+    const StatusIcon =
+      order.status === "paid"
+        ? CheckCircle2
+        : order.status === "failed"
+          ? XCircle
+          : Clock;
+
+    return (
+      <div
+        key={order.order_id}
+        className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-white/20"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <code className="text-xs font-semibold text-cyan-300">{order.order_id}</code>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${badgeClass}`}
+              >
+                <StatusIcon className="h-3 w-3" />
+                {order.status}
+              </span>
+            </div>
+            <p className="mt-1 truncate text-sm font-medium text-white">{order.heading}</p>
+            <p className="mt-0.5 text-xs text-slate-400">
+              {order.email || "No email"} · {formatUtcDate(order.created_at)}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-base font-bold text-white">
+              ${Number(order.amount_usd || 0).toFixed(2)}
+            </p>
+            <p className="text-[10px] uppercase tracking-wider text-slate-400">{order.provider}</p>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderTrafficChart = () => (
+    <section className="glass-panel rounded-2xl p-4 sm:p-5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Activity className="h-4 w-4 text-cyan-400" />
+          <h2 className="text-sm font-semibold text-white">Last 14 Days Traffic</h2>
+        </div>
+        <span className="text-[11px] text-slate-400">Pageviews per day</span>
+      </div>
+
+      <div className="mt-4 flex h-28 items-end gap-1.5 sm:gap-2">
+        {(stats?.daily || []).map((d) => {
+          const pct = Math.max(d.views > 0 ? 10 : 3, Math.round((d.views / maxViews) * 100));
+          return (
+            <div key={d.day} className="group flex flex-1 flex-col items-center gap-1.5">
+              <div className="relative flex h-20 w-full items-end">
+                <div
+                  className="w-full rounded-t-md bg-gradient-to-t from-indigo-500/80 to-cyan-400/90 transition-all group-hover:brightness-125"
+                  style={{ height: `${pct}%` }}
+                  title={`${d.day}: ${d.views} views, ${d.orders} orders`}
+                />
+              </div>
+              <span className="text-[9px] text-slate-500 sm:text-[10px]">{d.day.slice(8)}</span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
 
   return (
-    <div className="mx-auto min-h-screen max-w-6xl px-3 pb-16 pt-4 sm:px-6 sm:pt-6">
-      {/* Top Bar */}
+    <div className="mx-auto min-h-screen max-w-6xl px-3 pb-28 pt-3 sm:px-6 md:pb-12 md:pt-6">
+      {/* Top App Bar */}
       <header className="glass-header sticky top-2 z-40 flex items-center justify-between rounded-2xl px-4 py-3">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 text-white shadow-lg shadow-indigo-500/30">
@@ -356,7 +474,7 @@ export function AdminDashboard() {
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base font-bold text-white sm:text-lg">PM Admin</h1>
+              <h1 className="text-base font-bold text-white sm:text-lg">{pageTitles[view]}</h1>
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 Live
@@ -365,6 +483,34 @@ export function AdminDashboard() {
             <p className="hidden text-[11px] text-slate-400 sm:block">pixelmart.download monitor</p>
           </div>
         </div>
+
+        {/* Desktop Nav Pills */}
+        <nav className="hidden items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1 md:flex">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = view === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => switchView(item.id)}
+                className={`relative inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? "bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-md shadow-indigo-500/20"
+                    : "text-slate-300 hover:bg-white/5 hover:text-white"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{item.desktopLabel}</span>
+                {item.badge !== undefined && (
+                  <span className="ml-0.5 rounded-full bg-amber-400 px-1.5 py-0.2 text-[10px] font-bold text-slate-950">
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
 
         <div className="flex items-center gap-2">
           <button
@@ -395,117 +541,126 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* KPI Grid */}
-      <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="glass-card rounded-2xl p-4">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Total Revenue</span>
-            <DollarSign className="h-4 w-4 text-emerald-400" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-white">
-            ${(stats?.summary.totalRevenue || 0).toFixed(2)}
-          </p>
-          <p className="mt-1 text-[11px] text-emerald-300">
-            +${(stats?.summary.todayRevenue || 0).toFixed(2)} today
-          </p>
-        </div>
-
-        <div className="glass-card rounded-2xl p-4">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Paid Orders</span>
-            <ShoppingBag className="h-4 w-4 text-indigo-400" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-white">{stats?.summary.paidOrders || 0}</p>
-          <p className="mt-1 text-[11px] text-slate-400">
-            {stats?.summary.pendingOrders || 0} pending · {stats?.summary.todayOrders || 0} today
-          </p>
-        </div>
-
-        <div className="glass-card rounded-2xl p-4">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Unique Today</span>
-            <Eye className="h-4 w-4 text-cyan-400" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-white">{stats?.traffic.uniqueToday || 0}</p>
-          <p className="mt-1 text-[11px] text-cyan-300">
-            {stats?.traffic.unique7d || 0} unique (7d) · {stats?.traffic.viewsToday || 0} views today
-          </p>
-        </div>
-
-        <div className="glass-card rounded-2xl p-4">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Demo Views (7d)</span>
-            <MousePointerClick className="h-4 w-4 text-fuchsia-400" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-white">{stats?.traffic.demoViews7d || 0}</p>
-          <p className="mt-1 text-[11px] text-slate-400">
-            {stats?.traffic.viewsTotal || 0} total views
-          </p>
-        </div>
-      </section>
-
-      {/* 14-day Mini Chart */}
-      <section className="glass-panel mt-4 rounded-2xl p-4 sm:p-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-cyan-400" />
-            <h2 className="text-sm font-semibold text-white">Last 14 Days Traffic</h2>
-          </div>
-          <span className="text-[11px] text-slate-400">Pageviews per day</span>
-        </div>
-
-        <div className="mt-4 flex h-28 items-end gap-1.5 sm:gap-2">
-          {(stats?.daily || []).map((d) => {
-            const pct = Math.max(d.views > 0 ? 10 : 3, Math.round((d.views / maxViews) * 100));
-            return (
-              <div key={d.day} className="group flex flex-1 flex-col items-center gap-1.5">
-                <div className="relative flex h-20 w-full items-end">
-                  <div
-                    className="w-full rounded-t-md bg-gradient-to-t from-indigo-500/80 to-cyan-400/90 transition-all group-hover:brightness-125"
-                    style={{ height: `${pct}%` }}
-                    title={`${d.day}: ${d.views} views, ${d.orders} orders`}
-                  />
-                </div>
-                <span className="text-[9px] text-slate-500 sm:text-[10px]">
-                  {d.day.slice(8)}
-                </span>
+      {/* VIEW 1: DASHBOARD / HOME */}
+      {view === "home" && (
+        <div className="mt-4 space-y-4">
+          <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="glass-card rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Total Revenue</span>
+                <DollarSign className="h-4 w-4 text-emerald-400" />
               </div>
-            );
-          })}
-        </div>
-      </section>
+              <p className="mt-2 text-2xl font-bold text-white">
+                ${(stats?.summary.totalRevenue || 0).toFixed(2)}
+              </p>
+              <p className="mt-1 text-[11px] text-emerald-300">
+                +${(stats?.summary.todayRevenue || 0).toFixed(2)} today
+              </p>
+            </div>
 
-      {/* Navigation Tabs */}
-      <div className="mt-5 flex gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-1.5">
-        {(
-          [
-            { id: "orders", label: "Orders", icon: ShoppingBag },
-            { id: "traffic", label: "Traffic", icon: Eye },
-            { id: "settings", label: "App & Alerts", icon: Bell },
-          ] as const
-        ).map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.id;
-          return (
             <button
-              key={item.id}
               type="button"
-              onClick={() => setTab(item.id)}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition sm:text-sm ${
-                active
-                  ? "bg-gradient-to-r from-indigo-500/90 to-cyan-500/90 text-white shadow-lg shadow-indigo-500/20"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white"
-              }`}
+              onClick={() => switchView("orders")}
+              className="glass-card rounded-2xl p-4 text-left transition hover:border-indigo-400/40"
             >
-              <Icon className="h-4 w-4" />
-              <span>{item.label}</span>
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Paid Orders</span>
+                <ShoppingBag className="h-4 w-4 text-indigo-400" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-white">
+                {stats?.summary.paidOrders || 0}
+              </p>
+              <p className="mt-1 text-[11px] text-slate-400">
+                {pendingCount} pending · {stats?.summary.todayOrders || 0} today
+              </p>
             </button>
-          );
-        })}
-      </div>
 
-      {/* Orders Tab */}
-      {tab === "orders" && (
+            <button
+              type="button"
+              onClick={() => switchView("traffic")}
+              className="glass-card rounded-2xl p-4 text-left transition hover:border-cyan-400/40"
+            >
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Unique Today</span>
+                <Eye className="h-4 w-4 text-cyan-400" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-white">
+                {stats?.traffic.uniqueToday || 0}
+              </p>
+              <p className="mt-1 text-[11px] text-cyan-300">
+                {stats?.traffic.unique7d || 0} (7d) · {stats?.traffic.viewsToday || 0} views
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => switchView("traffic")}
+              className="glass-card rounded-2xl p-4 text-left transition hover:border-fuchsia-400/40"
+            >
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Demo Views (7d)</span>
+                <MousePointerClick className="h-4 w-4 text-fuchsia-400" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-white">
+                {stats?.traffic.demoViews7d || 0}
+              </p>
+              <p className="mt-1 text-[11px] text-slate-400">
+                {stats?.traffic.viewsTotal || 0} total views
+              </p>
+            </button>
+          </section>
+
+          {renderTrafficChart()}
+
+          {/* Quick Pricing Pill */}
+          <button
+            type="button"
+            onClick={() => switchView("settings")}
+            className="glass-panel flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-left transition hover:border-emerald-400/40"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
+                <DollarSign className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold text-white">Live Pricing</p>
+                <p className="text-[11px] text-slate-400">
+                  Single <strong className="text-emerald-300">${singlePriceInput}</strong> · Bundle{" "}
+                  <strong className="text-amber-300">${bundlePriceInput}</strong>
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-slate-400" />
+          </button>
+
+          {/* Recent Orders Preview */}
+          <section className="glass-panel rounded-2xl p-4 sm:p-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-white">Recent Orders</h2>
+              <button
+                type="button"
+                onClick={() => switchView("orders")}
+                className="inline-flex items-center gap-0.5 text-xs font-semibold text-cyan-300 hover:underline"
+              >
+                See all
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="mt-3 space-y-2.5">
+              {(stats?.orders || []).length === 0 ? (
+                <p className="py-6 text-center text-xs text-slate-400">
+                  No orders yet — new orders will appear here and in Telegram!
+                </p>
+              ) : (
+                (stats?.orders || []).slice(0, 3).map(renderOrderCard)
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* VIEW 2: ORDERS */}
+      {view === "orders" && (
         <section className="glass-panel mt-4 rounded-2xl p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-1.5">
@@ -560,156 +715,142 @@ export function AdminDashboard() {
                 No matching orders found yet.
               </p>
             ) : (
-              (stats?.orders || []).map((order) => {
-                const badgeClass =
-                  order.status === "paid"
-                    ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-300"
-                    : order.status === "failed"
-                      ? "border-rose-400/30 bg-rose-500/15 text-rose-300"
-                      : "border-amber-400/30 bg-amber-500/15 text-amber-300";
-
-                const StatusIcon =
-                  order.status === "paid"
-                    ? CheckCircle2
-                    : order.status === "failed"
-                      ? XCircle
-                      : Clock;
-
-                return (
-                  <div
-                    key={order.order_id}
-                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-white/20"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <code className="text-xs font-semibold text-cyan-300">
-                            {order.order_id}
-                          </code>
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${badgeClass}`}
-                          >
-                            <StatusIcon className="h-3 w-3" />
-                            {order.status}
-                          </span>
-                        </div>
-                        <p className="mt-1 truncate text-sm font-medium text-white">
-                          {order.heading}
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-400">
-                          {order.email || "No email"} · {formatUtcDate(order.created_at)}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-base font-bold text-white">
-                          ${Number(order.amount_usd || 0).toFixed(2)}
-                        </p>
-                        <p className="text-[10px] uppercase tracking-wider text-slate-400">
-                          {order.provider}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
+              (stats?.orders || []).map(renderOrderCard)
             )}
           </div>
         </section>
       )}
 
-      {/* Traffic Tab */}
-      {tab === "traffic" && (
-        <section className="mt-4 grid gap-4 md:grid-cols-2">
-          <div className="glass-panel rounded-2xl p-4 sm:p-5">
-            <h3 className="text-sm font-semibold text-white">Top Pages (30d)</h3>
-            <div className="mt-3 space-y-2">
-              {(stats?.topPages || []).length === 0 ? (
-                <p className="py-6 text-center text-xs text-slate-400">
-                  Traffic will appear here as visitors browse your site.
-                </p>
-              ) : (
-                (stats?.topPages || []).map((row) => (
-                  <div
-                    key={row.path}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"
-                  >
-                    <span className="truncate text-slate-200">{row.path}</span>
-                    <span className="shrink-0 font-semibold text-cyan-300">{row.views}</span>
-                  </div>
-                ))
-              )}
+      {/* VIEW 3: TRAFFIC */}
+      {view === "traffic" && (
+        <div className="mt-4 space-y-4">
+          <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="glass-card rounded-2xl p-4">
+              <p className="text-xs text-slate-400">Unique Today</p>
+              <p className="mt-1.5 text-2xl font-bold text-white">
+                {stats?.traffic.uniqueToday || 0}
+              </p>
             </div>
-          </div>
+            <div className="glass-card rounded-2xl p-4">
+              <p className="text-xs text-slate-400">Unique (7d)</p>
+              <p className="mt-1.5 text-2xl font-bold text-cyan-300">
+                {stats?.traffic.unique7d || 0}
+              </p>
+            </div>
+            <div className="glass-card rounded-2xl p-4">
+              <p className="text-xs text-slate-400">Views Today</p>
+              <p className="mt-1.5 text-2xl font-bold text-white">
+                {stats?.traffic.viewsToday || 0}
+              </p>
+            </div>
+            <div className="glass-card rounded-2xl p-4">
+              <p className="text-xs text-slate-400">Total Views</p>
+              <p className="mt-1.5 text-2xl font-bold text-indigo-300">
+                {stats?.traffic.viewsTotal || 0}
+              </p>
+            </div>
+          </section>
 
-          <div className="glass-panel rounded-2xl p-4 sm:p-5">
-            <h3 className="text-sm font-semibold text-white">Top Templates (30d)</h3>
-            <div className="mt-3 space-y-2">
-              {(stats?.topTemplates || []).length === 0 ? (
-                <p className="py-6 text-center text-xs text-slate-400">
-                  Template views & demo clicks will appear here.
-                </p>
-              ) : (
-                (stats?.topTemplates || []).map((row) => (
-                  <div
-                    key={row.slug}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"
-                  >
-                    <Link
-                      href={`/templates/${row.slug}`}
-                      className="truncate text-slate-200 hover:text-cyan-300"
+          {renderTrafficChart()}
+
+          <section className="grid gap-4 md:grid-cols-2">
+            <div className="glass-panel rounded-2xl p-4 sm:p-5">
+              <h3 className="text-sm font-semibold text-white">Top Pages (30d)</h3>
+              <div className="mt-3 space-y-2">
+                {(stats?.topPages || []).length === 0 ? (
+                  <p className="py-6 text-center text-xs text-slate-400">
+                    Traffic will appear here as visitors browse your site.
+                  </p>
+                ) : (
+                  (stats?.topPages || []).map((row) => (
+                    <div
+                      key={row.path}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"
                     >
-                      {row.slug}
-                    </Link>
-                    <span className="shrink-0 text-slate-300">
-                      <strong className="text-indigo-300">{row.views}</strong> views ·{" "}
-                      <strong className="text-fuchsia-300">{row.demos}</strong> demos
-                    </span>
-                  </div>
-                ))
-              )}
+                      <span className="truncate text-slate-200">{row.path}</span>
+                      <span className="shrink-0 font-semibold text-cyan-300">{row.views}</span>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
-          </div>
 
-          <div className="glass-panel rounded-2xl p-4 sm:p-5 md:col-span-2">
-            <div className="flex items-center gap-2">
-              <Globe2 className="h-4 w-4 text-cyan-400" />
-              <h3 className="text-sm font-semibold text-white">Top Countries (30d)</h3>
+            <div className="glass-panel rounded-2xl p-4 sm:p-5">
+              <h3 className="text-sm font-semibold text-white">Top Templates (30d)</h3>
+              <div className="mt-3 space-y-2">
+                {(stats?.topTemplates || []).length === 0 ? (
+                  <p className="py-6 text-center text-xs text-slate-400">
+                    Template views & demo clicks will appear here.
+                  </p>
+                ) : (
+                  (stats?.topTemplates || []).map((row) => (
+                    <div
+                      key={row.slug}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"
+                    >
+                      <Link
+                        href={`/templates/${row.slug}`}
+                        className="truncate text-slate-200 hover:text-cyan-300"
+                      >
+                        {row.slug}
+                      </Link>
+                      <span className="shrink-0 text-slate-300">
+                        <strong className="text-indigo-300">{row.views}</strong> views ·{" "}
+                        <strong className="text-fuchsia-300">{row.demos}</strong> demos
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {(stats?.countries || []).length === 0 ? (
-                <p className="col-span-full py-4 text-center text-xs text-slate-400">
-                  Country data will appear after the first visits on Vercel.
-                </p>
-              ) : (
-                (stats?.countries || []).map((c) => (
-                  <div
-                    key={c.country}
-                    className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"
-                  >
-                    <span className="font-medium text-slate-200">{c.country}</span>
-                    <span className="font-semibold text-cyan-300">{c.views}</span>
-                  </div>
-                ))
-              )}
+
+            <div className="glass-panel rounded-2xl p-4 sm:p-5 md:col-span-2">
+              <div className="flex items-center gap-2">
+                <Globe2 className="h-4 w-4 text-cyan-400" />
+                <h3 className="text-sm font-semibold text-white">Top Countries (30d)</h3>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {(stats?.countries || []).length === 0 ? (
+                  <p className="col-span-full py-4 text-center text-xs text-slate-400">
+                    Country data will appear after the first visits on Vercel.
+                  </p>
+                ) : (
+                  (stats?.countries || []).map((c) => (
+                    <div
+                      key={c.country}
+                      className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"
+                    >
+                      <span className="font-medium text-slate-200">{c.country}</span>
+                      <span className="font-semibold text-cyan-300">{c.views}</span>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       )}
 
-      {/* Settings / App Tab */}
-      {tab === "settings" && (
+      {/* VIEW 4: SETTINGS */}
+      {view === "settings" && (
         <section className="mt-4 grid gap-4 md:grid-cols-2">
-          <form onSubmit={handleSavePricing} className="glass-panel rounded-2xl p-4 sm:p-5 md:col-span-2">
+          <form
+            onSubmit={handleSavePricing}
+            className="glass-panel rounded-2xl p-4 sm:p-5 md:col-span-2"
+          >
             <div className="flex items-center gap-2">
               <DollarSign className="h-4 w-4 text-emerald-400" />
               <h3 className="text-sm font-semibold text-white">Live Store Pricing</h3>
             </div>
             <p className="mt-1 text-xs text-slate-400">
-              Changes apply immediately to checkout buttons, bundle card, and NOWPayments invoices without redeploying.
+              Changes apply immediately to checkout buttons, bundle card, and NOWPayments invoices
+              without redeploying.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="text-xs font-medium text-slate-300">Single Template Price (USD)</span>
+                <span className="text-xs font-medium text-slate-300">
+                  Single Template Price (USD)
+                </span>
                 <input
                   type="number"
                   step="0.01"
@@ -722,7 +863,9 @@ export function AdminDashboard() {
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-medium text-slate-300">All 177 Bundle Price (USD)</span>
+                <span className="text-xs font-medium text-slate-300">
+                  All 177 Bundle Price (USD)
+                </span>
                 <input
                   type="number"
                   step="1"
@@ -761,9 +904,8 @@ export function AdminDashboard() {
               )}
             </p>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
-              Add <code className="rounded bg-white/10 px-1 text-slate-200">TELEGRAM_BOT_TOKEN</code>{" "}
-              and <code className="rounded bg-white/10 px-1 text-slate-200">TELEGRAM_CHAT_ID</code>{" "}
-              in Vercel Environment Variables to get instant phone alerts on every new order and confirmed payment.
+              Get instant phone alerts on every new order and confirmed payment via{" "}
+              <code className="text-cyan-300">@pixelmart_orders_bot</code>.
             </p>
             <button
               type="button"
@@ -773,9 +915,7 @@ export function AdminDashboard() {
             >
               {telegramBusy ? "Sending..." : "Send Test Alert"}
             </button>
-            {telegramMsg && (
-              <p className="mt-2 text-xs text-slate-300">{telegramMsg}</p>
-            )}
+            {telegramMsg && <p className="mt-2 text-xs text-slate-300">{telegramMsg}</p>}
           </div>
 
           <div className="glass-panel rounded-2xl p-4 sm:p-5">
@@ -786,12 +926,12 @@ export function AdminDashboard() {
             <ul className="mt-3 space-y-2 text-xs leading-relaxed text-slate-300">
               <li>
                 <strong className="text-white">Android (Chrome):</strong> Open{" "}
-                <code className="text-cyan-300">pixelmart.download/admin</code> → Menu (⋮) →{" "}
+                <code className="text-cyan-300">www.pixelmart.download/admin</code> → Menu (⋮) →{" "}
                 <strong>Add to Home screen</strong> / <strong>Install app</strong>.
               </li>
               <li>
                 <strong className="text-white">iPhone (Safari):</strong> Open{" "}
-                <code className="text-cyan-300">pixelmart.download/admin</code> → Share icon →{" "}
+                <code className="text-cyan-300">www.pixelmart.download/admin</code> → Share icon →{" "}
                 <strong>Add to Home Screen</strong>.
               </li>
               <li className="pt-1 text-slate-400">
@@ -806,6 +946,44 @@ export function AdminDashboard() {
           </div>
         </section>
       )}
+
+      {/* Fixed Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Admin mobile navigation"
+        className="glass-header fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 px-2 pb-[calc(env(safe-area-inset-bottom)+0.4rem)] pt-2 md:hidden"
+      >
+        <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = view === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => switchView(item.id)}
+                className={`relative flex flex-col items-center justify-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition ${
+                  active
+                    ? "bg-gradient-to-b from-indigo-500/30 to-cyan-500/20 text-white"
+                    : "text-slate-400 active:scale-95"
+                }`}
+              >
+                <div className="relative">
+                  <Icon className={`h-5 w-5 ${active ? "text-cyan-300" : ""}`} />
+                  {item.badge !== undefined && (
+                    <span className="absolute -right-2 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[9px] font-bold text-slate-950">
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
+                <span className={active ? "text-white" : "text-slate-400"}>{item.label}</span>
+                {active && (
+                  <span className="absolute bottom-0.5 h-0.5 w-6 rounded-full bg-gradient-to-r from-indigo-400 to-cyan-300" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

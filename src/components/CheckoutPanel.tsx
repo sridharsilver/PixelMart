@@ -24,7 +24,10 @@ export function CheckoutPanel({
 
   const handleCrypto = async () => {
     setError(null);
-    const directPaymentUrl = (process.env.NEXT_PUBLIC_CRYPTO_PAYMENT_URL || "").trim();
+    const directPaymentUrl = (
+      process.env.NEXT_PUBLIC_CRYPTO_PAYMENT_URL ||
+      "https://nowpayments.io/payment/?iid=5239509745"
+    ).trim();
     if (directPaymentUrl) {
       window.open(directPaymentUrl, "_blank", "noopener,noreferrer");
       return;

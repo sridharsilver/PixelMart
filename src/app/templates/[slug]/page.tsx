@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, Folder, Package } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, Folder, Package } from "lucide-react";
 import {
   getAllTemplates,
   getPublicTemplateBySlug,
@@ -91,13 +91,35 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
             {template.description}
           </p>
 
-          {/* Preview Image */}
+          {/* Preview Image with Hover Live Demo Overlay */}
           <div className="glass-panel mt-6 overflow-hidden rounded-3xl p-2">
-            <img
-              src={template.previewImage}
-              alt={template.heading}
-              className="w-full rounded-2xl object-cover"
-            />
+            {liveDemoUrl ? (
+              <a
+                href={liveDemoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative block overflow-hidden rounded-2xl"
+              >
+                <img
+                  src={template.previewImage}
+                  alt={template.heading}
+                  className="w-full object-cover transition duration-500 group-hover:scale-[1.03] group-hover:brightness-75"
+                />
+                <div className="absolute inset-0 flex items-center justify-center bg-slate-950/45 opacity-0 backdrop-blur-[2px] transition duration-300 group-hover:opacity-100">
+                  <span className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-6 py-3 text-sm font-bold text-white shadow-2xl shadow-indigo-500/50 transition duration-300 group-hover:scale-105">
+                    <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]" />
+                    <ExternalLink className="h-4 w-4" />
+                    Live Demo Preview
+                  </span>
+                </div>
+              </a>
+            ) : (
+              <img
+                src={template.previewImage}
+                alt={template.heading}
+                className="w-full rounded-2xl object-cover"
+              />
+            )}
           </div>
 
           {/* Overview */}

@@ -67,7 +67,7 @@ export default function HomePage() {
             </div>
             <div className="glass-pill rounded-2xl px-4 py-3.5">
               <p className="text-xl font-extrabold text-emerald-300">Live</p>
-              <p className="mt-0.5 text-[11px] font-medium text-slate-300/80">R2 Demo Previews</p>
+              <p className="mt-0.5 text-[11px] font-medium text-slate-300/80">Interactive Demos</p>
             </div>
           </div>
 

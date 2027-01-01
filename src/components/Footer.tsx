@@ -25,7 +25,7 @@ export function Footer() {
             <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-slate-200">
               <span className="glass-pill rounded-full px-3 py-1">Crypto via NOWPayments</span>
               <span className="glass-pill rounded-full px-3 py-1">USDT · BTC · ETH · SOL</span>
-              <span className="glass-pill rounded-full px-3 py-1">Live R2 Demos</span>
+              <span className="glass-pill rounded-full px-3 py-1">Live Demo Previews</span>
             </div>
           </div>
 

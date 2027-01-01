@@ -19,3 +19,16 @@ CREATE TABLE IF NOT EXISTS pixamart_orders (
 
 CREATE INDEX IF NOT EXISTS idx_pixamart_orders_email ON pixamart_orders(email);
 CREATE INDEX IF NOT EXISTS idx_pixamart_orders_status ON pixamart_orders(status);
+
+CREATE TABLE IF NOT EXISTS pixamart_pageviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  path TEXT NOT NULL,
+  event_type TEXT NOT NULL DEFAULT 'pageview', -- pageview | demo_view | checkout_click
+  slug TEXT,
+  country TEXT,
+  referrer TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_pixamart_pv_created ON pixamart_pageviews(created_at);
+CREATE INDEX IF NOT EXISTS idx_pixamart_pv_path ON pixamart_pageviews(path);

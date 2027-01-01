@@ -1,0 +1,19 @@
+{
+  "name": "PixelMart Admin",
+  "short_name": "PM Admin",
+  "description": "Monitor PixelMart live traffic, orders, and crypto revenue.",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#050814",
+  "theme_color": "#050814",
+  "icons": [
+    {
+      "src": "/admin-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

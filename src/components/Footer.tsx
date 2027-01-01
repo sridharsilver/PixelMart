@@ -7,7 +7,7 @@ import categoriesData from "@/data/categories.json";
 
 export function Footer() {
   const pathname = usePathname();
-  if (pathname?.startsWith("/demo/")) {
+  if (pathname?.startsWith("/demo/") || pathname?.startsWith("/admin")) {
     return null;
   }
 

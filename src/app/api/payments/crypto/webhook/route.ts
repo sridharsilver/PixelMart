@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getOrderById, isD1Configured, markOrderPaid, markOrderStatus } from "@/lib/d1";
 import { verifyNowPaymentsSignature } from "@/lib/nowpayments";
 import { createDownloadToken } from "@/lib/tokens";
+import { notifyOrderPaid } from "@/lib/telegram";
 
 export const runtime = "edge";
 
@@ -25,6 +26,12 @@ export async function POST(req: Request) {
         if (order) {
           const token = await createDownloadToken(order.slug, orderId, "crypto", 60 * 60 * 24 * 7);
           await markOrderPaid({ orderId, paymentId, downloadToken: token });
+          await notifyOrderPaid({
+            orderId,
+            heading: order.heading,
+            amountUsd: Number(order.amount_usd || 0),
+            email: order.email,
+          });
         }
       } else if (paymentStatus === "failed" || paymentStatus === "expired") {
         await markOrderStatus(orderId, "failed");

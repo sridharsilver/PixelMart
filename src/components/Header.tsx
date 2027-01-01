@@ -6,7 +6,7 @@ import { Layers3, Sparkles } from "lucide-react";
 
 export function Header() {
   const pathname = usePathname();
-  if (pathname?.startsWith("/demo/")) {
+  if (pathname?.startsWith("/demo/") || pathname?.startsWith("/admin")) {
     return null;
   }
 

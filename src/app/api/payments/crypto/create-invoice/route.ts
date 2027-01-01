@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { DEFAULT_PRICE, getTemplateBySlug } from "@/lib/catalog";
 import { createOrder, isD1Configured } from "@/lib/d1";
 import { createCryptoInvoice, isNowPaymentsConfigured } from "@/lib/nowpayments";
+import { notifyNewOrder } from "@/lib/telegram";
 
 export const runtime = "edge";
 
@@ -56,6 +57,13 @@ export async function POST(req: Request) {
         invoiceId: invoice.invoiceId,
       });
     }
+
+    await notifyNewOrder({
+      orderId,
+      heading: template.heading,
+      amountUsd: DEFAULT_PRICE,
+      email,
+    });
 
     return NextResponse.json({
       orderId,

@@ -1,5 +1,3 @@
-import crypto from "crypto";
-
 function getBaseUrl(): string {
   return process.env.NOWPAYMENTS_SANDBOX === "true"
     ? "https://api-sandbox.nowpayments.io/v1"
@@ -71,15 +69,38 @@ function sortObject(obj: unknown): unknown {
   return obj;
 }
 
-export function verifyNowPaymentsSignature(payload: Record<string, unknown>, signature: string): boolean {
+function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+export async function verifyNowPaymentsSignature(
+  payload: Record<string, unknown>,
+  signature: string
+): Promise<boolean> {
   const secret = process.env.NOWPAYMENTS_IPN_SECRET;
   if (!secret || !signature) return false;
 
   const sortedJson = JSON.stringify(sortObject(payload));
-  const hmac = crypto.createHmac("sha512", secret).update(sortedJson).digest("hex");
-
-  const sigBuf = Buffer.from(signature, "utf8");
-  const expectedBuf = Buffer.from(hmac, "utf8");
-  if (sigBuf.length !== expectedBuf.length) return false;
-  return crypto.timingSafeEqual(sigBuf, expectedBuf);
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-512" },
+    false,
+    ["sign"]
+  );
+  const sigBuf = await crypto.subtle.sign("HMAC", key, enc.encode(sortedJson));
+  const hmacHex = bytesToHex(new Uint8Array(sigBuf));
+  return timingSafeEqualStr(signature.toLowerCase(), hmacHex.toLowerCase());
 }

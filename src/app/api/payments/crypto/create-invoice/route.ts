@@ -1,7 +1,16 @@
-import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { DEFAULT_PRICE, getTemplateBySlug } from "@/lib/catalog";
 import { createCryptoInvoice, isNowPaymentsConfigured } from "@/lib/nowpayments";
+
+export const runtime = "edge";
+
+function randomHex(byteLength = 4): string {
+  const bytes = new Uint8Array(byteLength);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 export async function POST(req: Request) {
   try {
@@ -9,7 +18,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            "NOWPayments Crypto gateway is not configured yet. Add NOWPAYMENTS_API_KEY and NOWPAYMENTS_IPN_SECRET in .env.local to enable USDT/BTC/ETH checkout.",
+            "NOWPayments Crypto gateway is not configured yet. Add NOWPAYMENTS_API_KEY and NOWPAYMENTS_IPN_SECRET in your environment variables to enable USDT/BTC/ETH checkout.",
         },
         { status: 503 }
       );
@@ -26,7 +35,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Template not found." }, { status: 404 });
     }
 
-    const orderId = `PM-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+    const orderId = `PM-${Date.now()}-${randomHex(4)}`;
     const invoice = await createCryptoInvoice({
       slug: template.slug,
       title: template.heading,
@@ -34,7 +43,7 @@ export async function POST(req: Request) {
       orderId,
     });
 
-    // TODO: Persist { orderId, invoiceId: invoice.invoiceId, slug, status: "pending" } in Supabase/DB
+    // TODO: Persist { orderId, invoiceId: invoice.invoiceId, slug, status: "pending" } in Supabase/D1
     return NextResponse.json({
       orderId,
       invoiceId: invoice.invoiceId,

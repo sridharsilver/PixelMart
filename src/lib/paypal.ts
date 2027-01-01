@@ -15,7 +15,7 @@ export async function getPayPalAccessToken(): Promise<string> {
     throw new Error("PayPal credentials are not configured.");
   }
 
-  const auth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
+  const auth = btoa(`${clientId}:${clientSecret}`);
   const res = await fetch(`${getPayPalBaseUrl()}/v1/oauth2/token`, {
     method: "POST",
     headers: {

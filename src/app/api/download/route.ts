@@ -1,8 +1,8 @@
-import fs from "fs";
-import path from "path";
 import { NextResponse } from "next/server";
 import { getTemplateBySlug } from "@/lib/catalog";
 import { verifyDownloadToken } from "@/lib/tokens";
+
+export const runtime = "edge";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -12,7 +12,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Missing download token." }, { status: 400 });
   }
 
-  const payload = verifyDownloadToken(token);
+  const payload = await verifyDownloadToken(token);
   if (!payload) {
     return NextResponse.json({ error: "Invalid or expired download link." }, { status: 403 });
   }
@@ -22,26 +22,23 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Template not found." }, { status: 404 });
   }
 
-  // NOTE: For Vercel/serverless production, replace local disk read with a
-  // Cloudflare R2 / S3 presigned GET redirect for the archive object.
-  const baseDir = path.resolve(process.cwd(), process.env.TEMPLATES_ARCHIVE_DIR || "..");
-  const filePath = path.resolve(baseDir, template.zipFile);
-
-  // Prevent path traversal outside the archive directory
-  if (!filePath.startsWith(baseDir + path.sep) || !fs.existsSync(filePath)) {
-    return NextResponse.json({ error: "Archive file unavailable." }, { status: 404 });
+  // Edge-compatible delivery: redirect to Cloudflare R2 / object storage base URL.
+  // Set R2_DOWNLOAD_BASE_URL in Cloudflare Pages environment variables.
+  const r2Base = (process.env.R2_DOWNLOAD_BASE_URL || "").replace(/\/$/, "");
+  if (!r2Base) {
+    return NextResponse.json(
+      {
+        error:
+          "Archive storage is not configured yet. Upload the ZIP archives to Cloudflare R2 and set R2_DOWNLOAD_BASE_URL.",
+      },
+      { status: 503 }
+    );
   }
 
-  const fileBuffer = await fs.promises.readFile(filePath);
-  const safeName = path.basename(filePath).replace(/[^a-zA-Z0-9._-]/g, "-");
+  const encodedPath = template.zipFile
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
 
-  return new NextResponse(fileBuffer, {
-    status: 200,
-    headers: {
-      "Content-Type": "application/zip",
-      "Content-Disposition": `attachment; filename="${safeName}"`,
-      "Content-Length": String(fileBuffer.byteLength),
-      "Cache-Control": "private, no-store",
-    },
-  });
+  return NextResponse.redirect(`${r2Base}/${encodedPath}`, 302);
 }

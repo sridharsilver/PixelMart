@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { DEFAULT_PRICE, getTemplateBySlug } from "@/lib/catalog";
 import { createPayPalOrder, isPayPalConfigured } from "@/lib/paypal";
 
+export const runtime = "edge";
+
 export async function POST(req: Request) {
   try {
     if (!isPayPalConfigured()) {

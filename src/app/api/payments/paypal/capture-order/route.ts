@@ -3,6 +3,8 @@ import { DEFAULT_PRICE, getTemplateBySlug } from "@/lib/catalog";
 import { capturePayPalOrder, isPayPalConfigured } from "@/lib/paypal";
 import { createDownloadToken } from "@/lib/tokens";
 
+export const runtime = "edge";
+
 export async function POST(req: Request) {
   try {
     if (!isPayPalConfigured()) {
@@ -41,7 +43,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Captured amount mismatch." }, { status: 402 });
     }
 
-    const token = createDownloadToken(template.slug, capture.id, "paypal");
+    const token = await createDownloadToken(template.slug, capture.id, "paypal");
     return NextResponse.json({
       ok: true,
       heading: template.heading,

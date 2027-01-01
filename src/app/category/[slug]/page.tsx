@@ -13,6 +13,8 @@ interface CategoryPageProps {
   params: Promise<{ slug: string }>;
 }
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return getAllCategories().map((cat) => ({ slug: cat.slug }));
 }

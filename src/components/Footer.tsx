@@ -1,9 +1,17 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Layers3 } from "lucide-react";
-import { getAllCategories } from "@/lib/catalog";
+import categoriesData from "@/data/categories.json";
 
 export function Footer() {
-  const topCategories = getAllCategories().slice(0, 8);
+  const pathname = usePathname();
+  if (pathname?.startsWith("/demo/")) {
+    return null;
+  }
+
+  const topCategories = categoriesData.slice(0, 8);
 
   return (
     <footer className="mt-24 px-3 pb-8 sm:px-6">

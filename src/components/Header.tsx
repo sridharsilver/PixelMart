@@ -1,7 +1,15 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Layers3, Sparkles } from "lucide-react";
 
 export function Header() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/demo/")) {
+    return null;
+  }
+
   return (
     <header className="sticky top-0 z-50 bg-gradient-to-b from-[#050814]/95 via-[#050814]/70 to-transparent px-3 pb-2 pt-3 sm:px-6">
       <div className="glass-header mx-auto flex h-16 max-w-7xl items-center justify-between rounded-2xl px-4 sm:px-6">

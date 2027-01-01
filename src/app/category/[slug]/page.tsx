@@ -49,6 +49,25 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     .trim()
     .replace(/\/$/, "");
 
+  const faqs = [
+    {
+      question: `How many ${category.name} HTML5 templates are available on PixelMart?`,
+      answer: `We currently offer ${category.count} responsive ${category.name} HTML5, CSS3, and Bootstrap website templates. Each template includes a live interactive demo and clean editable source files.`,
+    },
+    {
+      question: `How much does a ${category.name} website template cost?`,
+      answer: `Every single template is priced at a flat $9.99 USD one-time payment. Or unlock all 177 templates across all 20 categories in one bundle for $199 (save 88%).`,
+    },
+    {
+      question: `Can I preview these ${category.name} templates on mobile before buying?`,
+      answer: `Yes. Every template page includes a Live Demo Preview button with a built-in Desktop, Tablet, and Mobile viewport switcher.`,
+    },
+    {
+      question: `How do I download my ZIP file after paying with crypto?`,
+      answer: `Pay securely via NOWPayments (BTC, ETH, USDT, SOL, LTC & 300+ coins). Once confirmed, check the Track Order page with your Order ID or email to download your signed ZIP archive.`,
+    },
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -69,6 +88,17 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             item: `${siteUrl}/category/${category.slug}`,
           },
         ],
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: f.answer,
+          },
+        })),
       },
     ],
   };
@@ -117,10 +147,25 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       </div>
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {templates.map((template) => (
-          <TemplateCard key={template.slug} template={template} />
+        {templates.map((template, idx) => (
+          <TemplateCard key={template.slug} template={template} priority={idx < 6} />
         ))}
       </div>
+
+      {/* Category FAQ Section (paired with FAQPage JSON-LD) */}
+      <section className="glass-panel mt-14 rounded-3xl p-6 sm:p-8">
+        <h2 className="text-2xl font-bold tracking-tight text-white">
+          {category.name} Templates — FAQ
+        </h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {faqs.map((faq, idx) => (
+            <div key={idx} className="rounded-2xl border border-white/10 bg-white/5 p-5">
+              <h3 className="text-sm font-bold text-white sm:text-base">{faq.question}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">{faq.answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

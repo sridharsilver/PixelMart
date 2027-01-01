@@ -61,6 +61,11 @@ export function Footer() {
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-300/85">
               <li>
+                <Link href="/blog" className="transition hover:text-cyan-300">
+                  Blog & Guides
+                </Link>
+              </li>
+              <li>
                 <Link href="/orders" className="transition hover:text-cyan-300">
                   Track Order
                 </Link>

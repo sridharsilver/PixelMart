@@ -54,6 +54,12 @@ export function Header() {
             Landing
           </Link>
           <Link
+            href="/blog"
+            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
+          >
+            Blog
+          </Link>
+          <Link
             href="/orders"
             className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
           >

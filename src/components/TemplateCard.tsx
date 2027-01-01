@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import type { PublicTemplateItem } from "@/lib/catalog";
+import type { TemplateCardItem } from "@/lib/catalog";
 
 interface TemplateCardProps {
-  template: PublicTemplateItem;
+  template: TemplateCardItem;
   priority?: boolean;
 }
 

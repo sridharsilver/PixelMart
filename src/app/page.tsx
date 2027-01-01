@@ -1,9 +1,9 @@
 import { Coins, Globe, ShieldCheck, Sparkles, Zap } from "lucide-react";
-import { getAllCategories, getAllTemplates } from "@/lib/catalog";
+import { getAllCategories, getAllTemplateCards } from "@/lib/catalog";
 import { CatalogBrowser } from "@/components/CatalogBrowser";
 
 export default function HomePage() {
-  const templates = getAllTemplates();
+  const templates = getAllTemplateCards();
   const categories = getAllCategories();
 
   return (

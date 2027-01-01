@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import {
   getAllCategories,
   getCategoryBySlug,
-  getTemplatesByCategory,
+  getTemplateCardsByCategory,
 } from "@/lib/catalog";
 import { TemplateCard } from "@/components/TemplateCard";
 
@@ -35,7 +35,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const category = getCategoryBySlug(slug);
   if (!category) notFound();
 
-  const templates = getTemplatesByCategory(slug);
+  const templates = getTemplateCardsByCategory(slug);
   const allCategories = getAllCategories();
 
   return (

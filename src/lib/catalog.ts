@@ -18,6 +18,17 @@ export interface TemplateItem {
 
 export interface PublicTemplateItem extends Omit<TemplateItem, "zipFile"> {}
 
+export interface TemplateCardItem {
+  slug: string;
+  heading: string;
+  description: string;
+  category: string;
+  categorySlug: string;
+  price: number;
+  previewImage: string;
+  sizeLabel: string;
+}
+
 export interface CategoryInfo {
   name: string;
   slug: string;
@@ -37,6 +48,49 @@ export function toPublicTemplate(item: TemplateItem): PublicTemplateItem {
 
 export function getAllTemplates(): PublicTemplateItem[] {
   return ALL_TEMPLATES.map(toPublicTemplate);
+}
+
+export function getAllTemplateCards(): TemplateCardItem[] {
+  return ALL_TEMPLATES.map((t) => ({
+    slug: t.slug,
+    heading: t.heading,
+    description: t.description,
+    category: t.category,
+    categorySlug: t.categorySlug,
+    price: DEFAULT_PRICE,
+    previewImage: t.previewImage,
+    sizeLabel: t.sizeLabel,
+  }));
+}
+
+export function getTemplateCardsByCategory(categorySlug: string): TemplateCardItem[] {
+  return ALL_TEMPLATES.filter((t) => t.categorySlug === categorySlug).map((t) => ({
+    slug: t.slug,
+    heading: t.heading,
+    description: t.description,
+    category: t.category,
+    categorySlug: t.categorySlug,
+    price: DEFAULT_PRICE,
+    previewImage: t.previewImage,
+    sizeLabel: t.sizeLabel,
+  }));
+}
+
+export function getRelatedTemplateCards(template: PublicTemplateItem, limit = 3): TemplateCardItem[] {
+  return ALL_TEMPLATES.filter(
+    (t) => t.categorySlug === template.categorySlug && t.slug !== template.slug
+  )
+    .slice(0, limit)
+    .map((t) => ({
+      slug: t.slug,
+      heading: t.heading,
+      description: t.description,
+      category: t.category,
+      categorySlug: t.categorySlug,
+      price: DEFAULT_PRICE,
+      previewImage: t.previewImage,
+      sizeLabel: t.sizeLabel,
+    }));
 }
 
 export function getAllCategories(): CategoryInfo[] {

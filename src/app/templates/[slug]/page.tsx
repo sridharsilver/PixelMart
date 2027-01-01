@@ -5,7 +5,7 @@ import { ArrowLeft, Check, Folder, Package } from "lucide-react";
 import {
   getAllTemplates,
   getPublicTemplateBySlug,
-  getRelatedTemplates,
+  getRelatedTemplateCards,
   parseDescriptionParagraphs,
 } from "@/lib/catalog";
 import { CheckoutPanel } from "@/components/CheckoutPanel";
@@ -42,7 +42,7 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
   const template = getPublicTemplateBySlug(slug);
   if (!template) notFound();
 
-  const related = getRelatedTemplates(template, 3);
+  const related = getRelatedTemplateCards(template, 3);
   const { intro, outro } = parseDescriptionParagraphs(template.full_description);
   const demoBase = (process.env.NEXT_PUBLIC_DEMO_BASE_URL || "").replace(/\/$/, "");
   const liveDemoUrl = demoBase ? `/demo/${template.slug}` : null;

@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
-import type { CategoryInfo, PublicTemplateItem } from "@/lib/catalog";
+import type { CategoryInfo, TemplateCardItem } from "@/lib/catalog";
 import { TemplateCard } from "./TemplateCard";
 
 interface CatalogBrowserProps {
-  templates: PublicTemplateItem[];
+  templates: TemplateCardItem[];
   categories: CategoryInfo[];
   initialCategory?: string;
 }
@@ -31,8 +31,7 @@ export function CatalogBrowser({
       return (
         item.heading.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q) ||
-        item.features.some((f) => f.toLowerCase().includes(q))
+        item.category.toLowerCase().includes(q)
       );
     });
   }, [templates, query, selectedCategory]);

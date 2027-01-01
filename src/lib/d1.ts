@@ -419,6 +419,16 @@ export async function updatePricingSettings(input: PricingSettings): Promise<Pri
   return { singlePrice, bundlePrice };
 }
 
+export interface ContactMessageRecord {
+  id: number;
+  name: string;
+  email: string;
+  order_id: string | null;
+  topic: string;
+  message: string;
+  created_at: string;
+}
+
 export async function createContactMessage(input: {
   name: string;
   email: string;
@@ -437,4 +447,18 @@ export async function createContactMessage(input: {
       input.message.slice(0, 2000),
     ]
   );
+}
+
+export async function getContactMessages(limit = 50): Promise<ContactMessageRecord[]> {
+  try {
+    return await d1Query<ContactMessageRecord>(
+      `SELECT id, name, email, order_id, topic, message, created_at
+       FROM pixamart_messages
+       ORDER BY id DESC
+       LIMIT ?`,
+      [limit]
+    );
+  } catch {
+    return [];
+  }
 }

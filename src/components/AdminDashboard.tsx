@@ -15,6 +15,7 @@ import {
   Layers3,
   Lock,
   LogOut,
+  Mail,
   MousePointerClick,
   RefreshCw,
   Search,
@@ -36,6 +37,16 @@ interface OrderRecord {
   status: "pending" | "paid" | "failed";
   created_at: string;
   updated_at: string;
+}
+
+interface ContactMessageRecord {
+  id: number;
+  name: string;
+  email: string;
+  order_id: string | null;
+  topic: string;
+  message: string;
+  created_at: string;
 }
 
 interface AdminStatsPayload {
@@ -70,6 +81,7 @@ interface AdminStatsPayload {
     checkoutClicks7d: number;
   };
   orders: OrderRecord[];
+  messages?: ContactMessageRecord[];
   topPages: Array<{ path: string; views: number }>;
   topTemplates: Array<{ slug: string; views: number; demos: number }>;
   countries: Array<{ country: string; views: number }>;
@@ -115,6 +127,7 @@ export function AdminDashboard() {
   const [error, setError] = useState("");
 
   const [view, setView] = useState<AdminView>("home");
+  const [ordersSubTab, setOrdersSubTab] = useState<"orders" | "messages">("orders");
   const [statusFilter, setStatusFilter] = useState<"all" | "paid" | "pending" | "failed">("all");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -670,65 +683,143 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* VIEW 2: ORDERS */}
+      {/* VIEW 2: ORDERS & MESSAGES */}
       {view === "orders" && (
-        <section className="glass-panel mt-4 rounded-2xl p-4 sm:p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap gap-1.5">
-              {(["all", "paid", "pending", "failed"] as const).map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => {
-                    setStatusFilter(st);
-                    void loadStats({ status: st });
-                  }}
-                  className={`rounded-full px-3 py-1.5 text-xs font-medium capitalize transition ${
-                    statusFilter === st
-                      ? "bg-indigo-500 text-white"
-                      : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
-                  }`}
-                >
-                  {st}
-                </button>
-              ))}
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void loadStats({ q: searchQuery });
-              }}
-              className="flex gap-2"
+        <section className="glass-panel mt-4 min-w-0 rounded-2xl p-4 sm:p-5">
+          {/* Sub-tab toggle: Orders | Messages */}
+          <div className="mb-4 flex gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+            <button
+              type="button"
+              onClick={() => setOrdersSubTab("orders")}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
+                ordersSubTab === "orders"
+                  ? "bg-gradient-to-r from-indigo-500 to-cyan-500 text-white"
+                  : "text-slate-400 hover:text-white"
+              }`}
             >
-              <div className="relative flex-1 sm:w-64">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Order ID, email, template..."
-                  className="glass-input w-full rounded-xl py-2 pl-9 pr-3 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/60"
-                />
-              </div>
-              <button
-                type="submit"
-                className="rounded-xl bg-white/10 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/20"
-              >
-                Go
-              </button>
-            </form>
+              <ShoppingBag className="h-3.5 w-3.5" />
+              <span>Orders ({stats?.summary.totalOrders || 0})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setOrdersSubTab("messages")}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
+                ordersSubTab === "messages"
+                  ? "bg-gradient-to-r from-indigo-500 to-cyan-500 text-white"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <Mail className="h-3.5 w-3.5" />
+              <span>Messages ({stats?.messages?.length || 0})</span>
+            </button>
           </div>
 
-          <div className="mt-4 space-y-2.5">
-            {(stats?.orders || []).length === 0 ? (
-              <p className="py-10 text-center text-sm text-slate-400">
-                No matching orders found yet.
-              </p>
-            ) : (
-              (stats?.orders || []).map(renderOrderCard)
-            )}
-          </div>
+          {ordersSubTab === "orders" ? (
+            <>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap gap-1.5">
+                  {(["all", "paid", "pending", "failed"] as const).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => {
+                        setStatusFilter(st);
+                        void loadStats({ status: st });
+                      }}
+                      className={`rounded-full px-3 py-1.5 text-xs font-medium capitalize transition ${
+                        statusFilter === st
+                          ? "bg-indigo-500 text-white"
+                          : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+                      }`}
+                    >
+                      {st}
+                    </button>
+                  ))}
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void loadStats({ q: searchQuery });
+                  }}
+                  className="flex gap-2"
+                >
+                  <div className="relative flex-1 sm:w-64">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Order ID, email, template..."
+                      className="glass-input w-full rounded-xl py-2 pl-9 pr-3 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/60"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="rounded-xl bg-white/10 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/20"
+                  >
+                    Go
+                  </button>
+                </form>
+              </div>
+
+              <div className="mt-4 space-y-2.5">
+                {(stats?.orders || []).length === 0 ? (
+                  <p className="py-10 text-center text-sm text-slate-400">
+                    No matching orders found yet.
+                  </p>
+                ) : (
+                  (stats?.orders || []).map(renderOrderCard)
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="space-y-3">
+              {(stats?.messages || []).length === 0 ? (
+                <p className="py-10 text-center text-sm text-slate-400">
+                  No support messages yet.
+                </p>
+              ) : (
+                (stats?.messages || []).map((msg) => (
+                  <div
+                    key={msg.id}
+                    className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-white/20"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-semibold text-white">{msg.name}</p>
+                          <span className="rounded-full border border-cyan-400/30 bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-300">
+                            {msg.topic}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 break-all text-xs text-slate-400">
+                          {msg.email} · {formatUtcDate(msg.created_at)}
+                        </p>
+                        {msg.order_id && (
+                          <p className="mt-1 text-[11px] text-amber-300">
+                            Order: <code>{msg.order_id}</code>
+                          </p>
+                        )}
+                      </div>
+                      <a
+                        href={`mailto:${encodeURIComponent(msg.email)}?subject=${encodeURIComponent(
+                          `Re: ${msg.topic} — PixelMart`
+                        )}`}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:brightness-110"
+                      >
+                        <Mail className="h-3 w-3" />
+                        Reply
+                      </a>
+                    </div>
+                    <p className="mt-3 whitespace-pre-wrap break-words rounded-xl bg-slate-950/50 p-3 text-xs leading-relaxed text-slate-200">
+                      {msg.message}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
         </section>
       )}
 

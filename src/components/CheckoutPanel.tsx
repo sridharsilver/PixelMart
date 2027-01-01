@@ -18,6 +18,7 @@ export function CheckoutPanel({
   sizeLabel,
   liveDemoUrl,
 }: CheckoutPanelProps) {
+  const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +35,7 @@ export function CheckoutPanel({
       const res = await fetch("/api/payments/crypto/create-invoice", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug }),
+        body: JSON.stringify({ slug, email: email.trim() || undefined }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -72,6 +73,14 @@ export function CheckoutPanel({
       </p>
 
       <div className="mt-6 space-y-3">
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Email for order tracking (optional)"
+          className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-400"
+        />
+
         <button
           type="button"
           onClick={handleCrypto}

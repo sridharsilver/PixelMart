@@ -107,10 +107,16 @@ function SuccessContent() {
           <h1 className="mt-5 text-2xl font-bold text-white">Crypto Payment Submitted</h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-300">{message}</p>
           <p className="mt-3 text-xs text-slate-400">Order Reference: {cryptoOrderId}</p>
-          <div className="mt-7">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href={`/orders?orderId=${encodeURIComponent(cryptoOrderId || "")}`}
+              className="rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110"
+            >
+              Track Order Status
+            </Link>
             <Link
               href={slug ? `/templates/${slug}` : "/"}
-              className="rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110"
+              className="glass-pill rounded-xl px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/15"
             >
               Back to Template
             </Link>

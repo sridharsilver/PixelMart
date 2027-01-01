@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { getOrderById, isD1Configured, markOrderPaid, markOrderStatus } from "@/lib/d1";
 import { verifyNowPaymentsSignature } from "@/lib/nowpayments";
+import { createDownloadToken } from "@/lib/tokens";
 
 export const runtime = "edge";
 
@@ -13,16 +15,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid IPN signature." }, { status: 401 });
     }
 
-    const orderId = String(payload.order_id || "");
+    const orderId = String(payload.order_id || "").trim();
+    const paymentId = payload.payment_id ? String(payload.payment_id) : null;
     const paymentStatus = String(payload.payment_status || "").toLowerCase();
 
-    if (paymentStatus === "finished" || paymentStatus === "confirmed") {
-      // TODO: Look up orderId in your database (Supabase/D1), mark it "paid",
-      // generate a download token with await createDownloadToken(slug, orderId, "crypto"),
-      // and email the signed link to the buyer via Resend.
-      console.log(`NOWPayments order confirmed: ${orderId} (${paymentStatus})`);
-    } else {
-      console.log(`NOWPayments IPN update: ${orderId} -> ${paymentStatus}`);
+    if (orderId && isD1Configured()) {
+      if (paymentStatus === "finished" || paymentStatus === "confirmed") {
+        const order = await getOrderById(orderId);
+        if (order) {
+          const token = await createDownloadToken(order.slug, orderId, "crypto", 60 * 60 * 24 * 7);
+          await markOrderPaid({ orderId, paymentId, downloadToken: token });
+        }
+      } else if (paymentStatus === "failed" || paymentStatus === "expired") {
+        await markOrderStatus(orderId, "failed");
+      }
     }
 
     return NextResponse.json({ received: true });

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { DEFAULT_PRICE, getTemplateBySlug } from "@/lib/catalog";
+import { createOrder, isD1Configured } from "@/lib/d1";
 import { createCryptoInvoice, isNowPaymentsConfigured } from "@/lib/nowpayments";
 
 export const runtime = "edge";
@@ -24,8 +25,9 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = (await req.json()) as { slug?: string };
+    const body = (await req.json()) as { slug?: string; email?: string };
     const slug = body.slug?.trim();
+    const email = body.email?.trim() || null;
     if (!slug) {
       return NextResponse.json({ error: "Missing template slug." }, { status: 400 });
     }
@@ -43,7 +45,18 @@ export async function POST(req: Request) {
       orderId,
     });
 
-    // TODO: Persist { orderId, invoiceId: invoice.invoiceId, slug, status: "pending" } in Supabase/D1
+    if (isD1Configured()) {
+      await createOrder({
+        orderId,
+        slug: template.slug,
+        heading: template.heading,
+        email,
+        amountUsd: DEFAULT_PRICE,
+        provider: "crypto",
+        invoiceId: invoice.invoiceId,
+      });
+    }
+
     return NextResponse.json({
       orderId,
       invoiceId: invoice.invoiceId,

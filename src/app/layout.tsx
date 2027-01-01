@@ -39,7 +39,7 @@ export default function RootLayout({
         <div className="aurora-bg" aria-hidden="true" />
         <div className="aurora-grid" aria-hidden="true" />
         <Header />
-        <main className="relative flex-1">{children}</main>
+        <main className="relative z-0 flex-1">{children}</main>
         <Footer />
       </body>
     </html>

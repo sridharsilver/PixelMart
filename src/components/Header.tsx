@@ -3,8 +3,8 @@ import { Layers3, Sparkles } from "lucide-react";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
-      <div className="glass-panel mx-auto flex h-16 max-w-7xl items-center justify-between rounded-2xl px-4 sm:px-6">
+    <header className="sticky top-0 z-50 bg-gradient-to-b from-[#050814]/95 via-[#050814]/70 to-transparent px-3 pb-2 pt-3 sm:px-6">
+      <div className="glass-header mx-auto flex h-16 max-w-7xl items-center justify-between rounded-2xl px-4 sm:px-6">
         <Link href="/" className="group flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 text-white shadow-lg shadow-indigo-500/30 transition group-hover:scale-105">
             <Layers3 className="h-5 w-5" />

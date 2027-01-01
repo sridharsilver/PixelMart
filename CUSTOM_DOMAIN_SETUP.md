@@ -5,6 +5,9 @@ Use this guide whenever you purchase and connect a custom domain (example: `your
 ---
 
 ## Current Live Infrastructure (Reference)
+- **Custom Domain:** `https://pixelmart.download`
+- **Demos CDN Subdomain:** `https://demos.pixelmart.download`
+- **Downloads CDN Subdomain:** `https://files.pixelmart.download`
 - **Production App (Vercel):** `https://pixel-mart-sage.vercel.app`
 - **GitHub Repo:** `https://github.com/sridharsilver/PixelMart` (`main` branch)
 - **Cloudflare Account ID:** `191c96d8810e62dbddde1c7612ab3c72`

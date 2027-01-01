@@ -19,7 +19,7 @@ export async function createCryptoInvoice(params: {
     throw new Error("NOWPAYMENTS_API_KEY is not configured.");
   }
 
-  const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://pixelmartt.pages.dev")
+  const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://pixelmart.download")
     .trim()
     .replace(/\/$/, "");
   const siteUrl = rawSiteUrl.startsWith("http") ? rawSiteUrl : `https://${rawSiteUrl}`;

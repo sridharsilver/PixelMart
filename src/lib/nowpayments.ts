@@ -24,11 +24,14 @@ export async function createCryptoInvoice(params: {
     .replace(/\/$/, "");
   const siteUrl = rawSiteUrl.startsWith("http") ? rawSiteUrl : `https://${rawSiteUrl}`;
 
-  const res = await fetch(`${getBaseUrl()}/invoice`, {
+  const endpoint = `${getBaseUrl()}/invoice`;
+  const res = await fetch(endpoint, {
     method: "POST",
     headers: {
       "x-api-key": apiKey,
       "Content-Type": "application/json",
+      Accept: "application/json",
+      "User-Agent": "PixelMart/1.0",
     },
     body: JSON.stringify({
       price_amount: params.amountUsd,
@@ -45,7 +48,7 @@ export async function createCryptoInvoice(params: {
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`NOWPayments invoice failed (${res.status}): ${text}`);
+    throw new Error(`NOWPayments invoice failed (${res.status}) [${endpoint}]: ${text}`);
   }
 
   const data = (await res.json()) as { id: string | number; invoice_url: string };

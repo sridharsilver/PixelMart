@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminPasswordConfigured, verifyAdminRequest } from "@/lib/admin-auth";
-import { getAdminDashboardData, isD1Configured } from "@/lib/d1";
+import { getAdminDashboardData, getPricingSettings, isD1Configured } from "@/lib/d1";
 import { isTelegramConfigured } from "@/lib/telegram";
 
 export const runtime = "edge";
@@ -29,7 +29,10 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const status = url.searchParams.get("status") || "";
     const q = url.searchParams.get("q") || "";
-    const data = await getAdminDashboardData({ status, q });
+    const [data, pricing] = await Promise.all([
+      getAdminDashboardData({ status, q }),
+      getPricingSettings(),
+    ]);
 
     return NextResponse.json({
       authenticated: true,
@@ -38,6 +41,7 @@ export async function GET(req: Request) {
         telegramConfigured: isTelegramConfigured(),
         analyticsTableReady: data.analyticsTableReady,
       },
+      pricing,
       ...data,
     });
   } catch (err) {

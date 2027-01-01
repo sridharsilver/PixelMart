@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { CheckCircle2, Coins, ExternalLink, Loader2, Lock, ShieldCheck, X } from "lucide-react";
+import { usePricing } from "@/components/PricingProvider";
 
 interface CheckoutPanelProps {
   slug: string;
@@ -29,10 +30,12 @@ function toEmbedUrl(paymentUrl: string): string {
 export function CheckoutPanel({
   slug,
   heading,
-  price,
+  price: initialPrice,
   sizeLabel,
   liveDemoUrl,
 }: CheckoutPanelProps) {
+  const { singlePrice } = usePricing();
+  const price = Number.isFinite(singlePrice) ? singlePrice : initialPrice;
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

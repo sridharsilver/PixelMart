@@ -34,3 +34,9 @@ CREATE TABLE IF NOT EXISTS pixamart_pageviews (
 CREATE INDEX IF NOT EXISTS idx_pixamart_pv_created ON pixamart_pageviews(created_at);
 CREATE INDEX IF NOT EXISTS idx_pixamart_pv_path ON pixamart_pageviews(path);
 CREATE INDEX IF NOT EXISTS idx_pixamart_pv_visitor ON pixamart_pageviews(visitor_id);
+
+CREATE TABLE IF NOT EXISTS pixamart_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

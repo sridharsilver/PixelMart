@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Layers3, Sparkles } from "lucide-react";
+import { usePricing } from "@/components/PricingProvider";
 
 export function Header() {
   const pathname = usePathname();
+  const { singlePrice } = usePricing();
   if (pathname?.startsWith("/demo/") || pathname?.startsWith("/admin")) {
     return null;
   }
@@ -79,7 +81,7 @@ export function Header() {
             className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:brightness-110"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            <span>$9.99 Flat</span>
+            <span>${singlePrice.toFixed(2)} Flat</span>
           </Link>
         </div>
       </div>

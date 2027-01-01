@@ -43,6 +43,10 @@ interface AdminStatsPayload {
     telegramConfigured: boolean;
     analyticsTableReady: boolean;
   };
+  pricing?: {
+    singlePrice: number;
+    bundlePrice: number;
+  };
   summary: {
     totalOrders: number;
     paidOrders: number;
@@ -101,6 +105,11 @@ export function AdminDashboard() {
   const [telegramMsg, setTelegramMsg] = useState("");
   const [telegramBusy, setTelegramBusy] = useState(false);
 
+  const [singlePriceInput, setSinglePriceInput] = useState("9.99");
+  const [bundlePriceInput, setBundlePriceInput] = useState("199");
+  const [pricingBusy, setPricingBusy] = useState(false);
+  const [pricingMsg, setPricingMsg] = useState("");
+
   const loadStats = useCallback(
     async (opts?: { status?: string; q?: string; silent?: boolean }) => {
       if (!opts?.silent) setRefreshing(true);
@@ -134,6 +143,10 @@ export function AdminDashboard() {
         }
 
         setStats(data);
+        if (data.pricing) {
+          setSinglePriceInput(String(data.pricing.singlePrice));
+          setBundlePriceInput(String(data.pricing.bundlePrice));
+        }
         setAuthState("ready");
       } catch {
         setError("Network error while loading stats.");
@@ -195,6 +208,40 @@ export function AdminDashboard() {
       setTelegramMsg("Error: Network failed.");
     } finally {
       setTelegramBusy(false);
+    }
+  }
+
+  async function handleSavePricing(e: React.FormEvent) {
+    e.preventDefault();
+    setPricingBusy(true);
+    setPricingMsg("");
+    try {
+      const res = await fetch("/api/admin/pricing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          singlePrice: Number(singlePriceInput),
+          bundlePrice: Number(bundlePriceInput),
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        pricing?: { singlePrice: number; bundlePrice: number };
+      };
+      if (!res.ok) {
+        setPricingMsg(`Error: ${data.error || "Failed to save prices."}`);
+      } else {
+        if (data.pricing) {
+          setSinglePriceInput(String(data.pricing.singlePrice));
+          setBundlePriceInput(String(data.pricing.bundlePrice));
+        }
+        setPricingMsg("Saved! Live site & NOWPayments invoices updated immediately.");
+      }
+    } catch {
+      setPricingMsg("Error: Network failed.");
+    } finally {
+      setPricingBusy(false);
     }
   }
 
@@ -652,6 +699,54 @@ export function AdminDashboard() {
       {/* Settings / App Tab */}
       {tab === "settings" && (
         <section className="mt-4 grid gap-4 md:grid-cols-2">
+          <form onSubmit={handleSavePricing} className="glass-panel rounded-2xl p-4 sm:p-5 md:col-span-2">
+            <div className="flex items-center gap-2">
+              <DollarSign className="h-4 w-4 text-emerald-400" />
+              <h3 className="text-sm font-semibold text-white">Live Store Pricing</h3>
+            </div>
+            <p className="mt-1 text-xs text-slate-400">
+              Changes apply immediately to checkout buttons, bundle card, and NOWPayments invoices without redeploying.
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label className="block">
+                <span className="text-xs font-medium text-slate-300">Single Template Price (USD)</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.5"
+                  max="999"
+                  value={singlePriceInput}
+                  onChange={(e) => setSinglePriceInput(e.target.value)}
+                  required
+                  className="glass-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-400/60"
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-medium text-slate-300">All 177 Bundle Price (USD)</span>
+                <input
+                  type="number"
+                  step="1"
+                  min="1"
+                  max="9999"
+                  value={bundlePriceInput}
+                  onChange={(e) => setBundlePriceInput(e.target.value)}
+                  required
+                  className="glass-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-400/60"
+                />
+              </label>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                disabled={pricingBusy}
+                className="rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-5 py-2.5 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
+              >
+                {pricingBusy ? "Saving..." : "Save Prices"}
+              </button>
+              {pricingMsg && <p className="text-xs text-slate-300">{pricingMsg}</p>}
+            </div>
+          </form>
+
           <div className="glass-panel rounded-2xl p-4 sm:p-5">
             <div className="flex items-center gap-2">
               <Bell className="h-4 w-4 text-indigo-400" />

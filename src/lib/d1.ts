@@ -368,3 +368,53 @@ export async function getAdminDashboardData(opts?: {
     analyticsTableReady,
   };
 }
+
+export interface PricingSettings {
+  singlePrice: number;
+  bundlePrice: number;
+}
+
+export const DEFAULT_PRICING: PricingSettings = {
+  singlePrice: Number(process.env.TEMPLATE_PRICE_USD || "9.99"),
+  bundlePrice: 199,
+};
+
+function sanitizePrice(raw: unknown, fallback: number): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0.5 || n > 9999) return fallback;
+  return Math.round(n * 100) / 100;
+}
+
+export async function getPricingSettings(): Promise<PricingSettings> {
+  if (!isD1Configured()) return { ...DEFAULT_PRICING };
+  try {
+    const rows = await d1Query<{ key: string; value: string }>(
+      `SELECT key, value FROM pixamart_settings WHERE key IN ('single_price', 'bundle_price')`
+    );
+    const map = new Map(rows.map((r) => [r.key, r.value]));
+    return {
+      singlePrice: sanitizePrice(map.get("single_price"), DEFAULT_PRICING.singlePrice),
+      bundlePrice: sanitizePrice(map.get("bundle_price"), DEFAULT_PRICING.bundlePrice),
+    };
+  } catch {
+    return { ...DEFAULT_PRICING };
+  }
+}
+
+export async function updatePricingSettings(input: PricingSettings): Promise<PricingSettings> {
+  const singlePrice = sanitizePrice(input.singlePrice, DEFAULT_PRICING.singlePrice);
+  const bundlePrice = sanitizePrice(input.bundlePrice, DEFAULT_PRICING.bundlePrice);
+
+  await d1Query(
+    `INSERT INTO pixamart_settings (key, value, updated_at) VALUES ('single_price', ?, datetime('now'))
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`,
+    [String(singlePrice)]
+  );
+  await d1Query(
+    `INSERT INTO pixamart_settings (key, value, updated_at) VALUES ('bundle_price', ?, datetime('now'))
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`,
+    [String(bundlePrice)]
+  );
+
+  return { singlePrice, bundlePrice };
+}

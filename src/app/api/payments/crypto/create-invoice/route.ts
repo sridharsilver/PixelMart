@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { DEFAULT_PRICE, getTemplateBySlug } from "@/lib/catalog";
-import { createOrder, isD1Configured } from "@/lib/d1";
+import { getTemplateBySlug } from "@/lib/catalog";
+import { createOrder, getPricingSettings, isD1Configured } from "@/lib/d1";
 import { createCryptoInvoice, isNowPaymentsConfigured } from "@/lib/nowpayments";
 import { notifyNewOrder } from "@/lib/telegram";
 
@@ -33,26 +33,34 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Missing template slug." }, { status: 400 });
     }
 
-    const template = getTemplateBySlug(slug);
-    if (!template) {
-      return NextResponse.json({ error: "Template not found." }, { status: 404 });
+    const isBundle = slug === "all-177-bundle";
+    let heading = "All 177 HTML5 Templates Bundle";
+    if (!isBundle) {
+      const template = getTemplateBySlug(slug);
+      if (!template) {
+        return NextResponse.json({ error: "Template not found." }, { status: 404 });
+      }
+      heading = template.heading;
     }
+
+    const pricing = await getPricingSettings();
+    const amountUsd = isBundle ? pricing.bundlePrice : pricing.singlePrice;
 
     const orderId = `PM-${Date.now()}-${randomHex(4)}`;
     const invoice = await createCryptoInvoice({
-      slug: template.slug,
-      title: template.heading,
-      amountUsd: DEFAULT_PRICE,
+      slug,
+      title: heading,
+      amountUsd,
       orderId,
     });
 
     if (isD1Configured()) {
       await createOrder({
         orderId,
-        slug: template.slug,
-        heading: template.heading,
+        slug,
+        heading,
         email,
-        amountUsd: DEFAULT_PRICE,
+        amountUsd,
         provider: "crypto",
         invoiceId: invoice.invoiceId,
       });
@@ -60,8 +68,8 @@ export async function POST(req: Request) {
 
     await notifyNewOrder({
       orderId,
-      heading: template.heading,
-      amountUsd: DEFAULT_PRICE,
+      heading,
+      amountUsd,
       email,
     });
 

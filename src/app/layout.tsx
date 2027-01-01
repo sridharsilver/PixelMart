@@ -33,8 +33,25 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const demoOrigin = (() => {
+    try {
+      const raw = (process.env.NEXT_PUBLIC_DEMO_BASE_URL || "").trim();
+      return raw ? new URL(raw).origin : null;
+    } catch {
+      return null;
+    }
+  })();
+
   return (
     <html lang="en" className={inter.variable}>
+      <head>
+        {demoOrigin && (
+          <>
+            <link rel="preconnect" href={demoOrigin} crossOrigin="" />
+            <link rel="dns-prefetch" href={demoOrigin} />
+          </>
+        )}
+      </head>
       <body className="flex min-h-screen flex-col font-sans antialiased text-slate-100">
         <div className="aurora-bg" aria-hidden="true" />
         <div className="aurora-grid" aria-hidden="true" />

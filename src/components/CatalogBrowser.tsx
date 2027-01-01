@@ -139,8 +139,8 @@ export function CatalogBrowser({
       ) : (
         <>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visible.map((template) => (
-              <TemplateCard key={template.slug} template={template} />
+            {visible.map((template, idx) => (
+              <TemplateCard key={template.slug} template={template} priority={idx < 6} />
             ))}
           </div>
 

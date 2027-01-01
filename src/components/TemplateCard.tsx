@@ -4,9 +4,10 @@ import type { PublicTemplateItem } from "@/lib/catalog";
 
 interface TemplateCardProps {
   template: PublicTemplateItem;
+  priority?: boolean;
 }
 
-export function TemplateCard({ template }: TemplateCardProps) {
+export function TemplateCard({ template, priority = false }: TemplateCardProps) {
   return (
     <Link
       href={`/templates/${template.slug}`}
@@ -16,7 +17,9 @@ export function TemplateCard({ template }: TemplateCardProps) {
         <img
           src={template.previewImage}
           alt={template.heading}
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={priority ? "high" : "auto"}
           className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />

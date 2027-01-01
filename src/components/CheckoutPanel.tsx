@@ -122,17 +122,28 @@ export function CheckoutPanel({
         </p>
 
         <div className="mt-6 space-y-3">
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (error) setError(null);
-            }}
-            placeholder="Your email (required for order tracking) *"
-            className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-400"
-          />
+          <div>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (error) setError(null);
+              }}
+              placeholder="Your email (required for order tracking) *"
+              className={`glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-400 ${
+                error && error.toLowerCase().includes("email")
+                  ? "border-amber-400/70 ring-1 ring-amber-400/50"
+                  : ""
+              }`}
+            />
+            {error && error.toLowerCase().includes("email") && (
+              <p className="mt-1.5 text-[11px] leading-snug text-amber-300">
+                {error}
+              </p>
+            )}
+          </div>
 
           <button
             type="button"
@@ -204,7 +215,7 @@ export function CheckoutPanel({
           )}
         </div>
 
-        {error && (
+        {error && !error.toLowerCase().includes("email") && (
           <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-200">
             {error}
           </div>

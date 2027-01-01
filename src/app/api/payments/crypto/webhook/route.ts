@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     if (orderId && isD1Configured()) {
       if (paymentStatus === "finished" || paymentStatus === "confirmed") {
         const order = await getOrderById(orderId);
-        if (order) {
+        if (order && order.status !== "paid") {
           const token = await createDownloadToken(order.slug, orderId, "crypto", 60 * 60 * 24 * 7);
           await markOrderPaid({ orderId, paymentId, downloadToken: token });
           await notifyOrderPaid({

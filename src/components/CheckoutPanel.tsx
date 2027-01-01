@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { CheckCircle2, Coins, ExternalLink, Loader2, Lock, ShieldCheck, X } from "lucide-react";
 
 interface CheckoutPanelProps {
@@ -37,14 +38,24 @@ export function CheckoutPanel({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [paymentModalUrl, setPaymentModalUrl] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!paymentModalUrl) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPaymentModalUrl(null);
     };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [paymentModalUrl]);
 
   const handleCrypto = async () => {
@@ -159,55 +170,58 @@ export function CheckoutPanel({
         </ul>
       </div>
 
-      {/* In-Page Glassmorphism Payment Modal */}
-      {paymentModalUrl && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-md sm:p-6"
-          onClick={() => setPaymentModalUrl(null)}
-        >
+      {/* Render modal via Portal directly on document.body so it always sits above Header/z-index contexts */}
+      {mounted &&
+        paymentModalUrl &&
+        createPortal(
           <div
-            className="glass-header relative flex w-full max-w-[410px] flex-col overflow-hidden rounded-3xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-md sm:p-6"
+            onClick={() => setPaymentModalUrl(null)}
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
-              <div className="min-w-0 pr-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
-                  Crypto Checkout · ${price.toFixed(2)}
-                </p>
-                <p className="truncate text-sm font-bold text-white">{heading}</p>
+            <div
+              className="glass-header relative flex w-full max-w-[410px] flex-col overflow-hidden rounded-3xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+                <div className="min-w-0 pr-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                    Crypto Checkout · ${price.toFixed(2)}
+                  </p>
+                  <p className="truncate text-sm font-bold text-white">{heading}</p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <a
+                    href={paymentModalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass-pill inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:text-white"
+                  >
+                    <ExternalLink className="h-3 w-3" />
+                    New Tab
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setPaymentModalUrl(null)}
+                    aria-label="Close payment modal"
+                    className="rounded-lg border border-white/15 bg-white/10 p-1.5 text-slate-200 transition hover:bg-white/20 hover:text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <a
-                  href={paymentModalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="glass-pill inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:text-white"
-                >
-                  <ExternalLink className="h-3 w-3" />
-                  New Tab
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setPaymentModalUrl(null)}
-                  aria-label="Close payment modal"
-                  className="rounded-lg border border-white/15 bg-white/10 p-1.5 text-slate-200 transition hover:bg-white/20 hover:text-white"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
 
-            <div className="h-[696px] max-h-[84vh] w-full bg-white">
-              <iframe
-                src={toEmbedUrl(paymentModalUrl)}
-                title={`NOWPayments Checkout — ${heading}`}
-                className="h-full w-full border-0"
-                allow="clipboard-write"
-              />
+              <div className="h-[696px] max-h-[84vh] w-full bg-white">
+                <iframe
+                  src={toEmbedUrl(paymentModalUrl)}
+                  title={`NOWPayments Checkout — ${heading}`}
+                  className="h-full w-full border-0"
+                  allow="clipboard-write"
+                />
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }

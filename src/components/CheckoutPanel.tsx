@@ -69,13 +69,6 @@ export function CheckoutPanel({
       return;
     }
 
-    const staticOverrideUrl = (process.env.NEXT_PUBLIC_CRYPTO_PAYMENT_URL || "").trim();
-    if (staticOverrideUrl) {
-      setActiveOrderId(null);
-      setPaymentModalUrl(staticOverrideUrl);
-      return;
-    }
-
     setLoading(true);
     try {
       const res = await fetch("/api/payments/crypto/create-invoice", {

@@ -68,19 +68,15 @@ export async function createR2PresignedDownloadUrl(
   const encodedKey = cleanKey.split("/").map(rfc3986Encode).join("/");
   const canonicalUri = `/${rfc3986Encode(bucket)}/${encodedKey}`;
 
-  const fileName = cleanKey.split("/").pop() || "template.zip";
-  const contentDisposition = `attachment; filename="${fileName.replace(/"/g, "")}"`;
-
   const queryParams: Array<[string, string]> = [
     ["X-Amz-Algorithm", "AWS4-HMAC-SHA256"],
     ["X-Amz-Credential", `${accessKeyId}/${credentialScope}`],
     ["X-Amz-Date", amzDate],
     ["X-Amz-Expires", String(expiresSeconds)],
     ["X-Amz-SignedHeaders", "host"],
-    ["response-content-disposition", contentDisposition],
   ];
 
-  queryParams.sort((a, b) => a[0].localeCompare(b[0]));
+  queryParams.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   const canonicalQueryString = queryParams
     .map(([k, v]) => `${rfc3986Encode(k)}=${rfc3986Encode(v)}`)
     .join("&");

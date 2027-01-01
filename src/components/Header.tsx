@@ -1,36 +1,54 @@
 import Link from "next/link";
-import { Layers3 } from "lucide-react";
+import { Layers3, Sparkles } from "lucide-react";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm transition group-hover:scale-105">
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
+      <div className="glass-panel mx-auto flex h-16 max-w-7xl items-center justify-between rounded-2xl px-4 sm:px-6">
+        <Link href="/" className="group flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 text-white shadow-lg shadow-indigo-500/30 transition group-hover:scale-105">
             <Layers3 className="h-5 w-5" />
           </span>
-          <span className="text-xl font-bold tracking-tight text-slate-900">
-            Pixel<span className="text-indigo-600">Mart</span>
+          <span className="text-xl font-bold tracking-tight text-white">
+            Pixel<span className="bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent">Mart</span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-          <Link href="/" className="transition hover:text-indigo-600">
+        <nav className="hidden items-center gap-1 text-sm font-medium text-slate-300 md:flex">
+          <Link
+            href="/"
+            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
+          >
             All Templates
           </Link>
-          <Link href="/category/agency" className="transition hover:text-indigo-600">
+          <Link
+            href="/category/agency"
+            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
+          >
             Agency
           </Link>
-          <Link href="/category/business" className="transition hover:text-indigo-600">
+          <Link
+            href="/category/business"
+            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
+          >
             Business
           </Link>
-          <Link href="/category/ecommerce" className="transition hover:text-indigo-600">
+          <Link
+            href="/category/ecommerce"
+            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
+          >
             eCommerce
           </Link>
-          <Link href="/category/landing-page" className="transition hover:text-indigo-600">
-            Landing Pages
+          <Link
+            href="/category/landing-page"
+            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
+          >
+            Landing
           </Link>
-          <Link href="/license" className="transition hover:text-indigo-600">
+          <Link
+            href="/license"
+            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
+          >
             License
           </Link>
         </nav>
@@ -38,9 +56,10 @@ export function Header() {
         <div className="flex items-center gap-3">
           <Link
             href="/#catalog"
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:brightness-110"
           >
-            Browse — $9.99
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>$9.99 Flat</span>
           </Link>
         </div>
       </div>

@@ -9,7 +9,7 @@ function SuccessContent() {
   const params = useSearchParams();
   const provider = params.get("provider");
   const slug = params.get("slug");
-  const paypalOrderId = params.get("token"); // PayPal appends ?token=ORDER_ID
+  const paypalOrderId = params.get("token");
   const cryptoOrderId = params.get("orderId");
 
   const [status, setStatus] = useState<"loading" | "ready" | "pending" | "error">("loading");
@@ -32,7 +32,7 @@ function SuccessContent() {
           if (!active) return;
           if (!res.ok) {
             setStatus("error");
-            setMessage(data.error || "Could not verify PayPal payment.");
+            setMessage(data.error || "Could not verify payment.");
             return;
           }
           setDownloadUrl(data.downloadUrl);
@@ -41,7 +41,7 @@ function SuccessContent() {
         } catch {
           if (!active) return;
           setStatus("error");
-          setMessage("Network error while verifying your PayPal payment.");
+          setMessage("Network error while verifying your payment.");
         }
         return;
       }
@@ -68,33 +68,33 @@ function SuccessContent() {
   return (
     <div className="mx-auto max-w-xl px-4 py-20 text-center sm:px-6">
       {status === "loading" && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 shadow-sm">
-          <Loader2 className="mx-auto h-10 w-10 animate-spin text-indigo-600" />
-          <h1 className="mt-5 text-2xl font-bold text-slate-900">Verifying your payment...</h1>
-          <p className="mt-2 text-sm text-slate-600">Please wait while we prepare your ZIP file.</p>
+        <div className="glass-panel rounded-3xl p-10">
+          <Loader2 className="mx-auto h-10 w-10 animate-spin text-cyan-300" />
+          <h1 className="mt-5 text-2xl font-bold text-white">Verifying your payment...</h1>
+          <p className="mt-2 text-sm text-slate-300">Please wait while we prepare your ZIP file.</p>
         </div>
       )}
 
       {status === "ready" && downloadUrl && (
-        <div className="rounded-2xl border border-emerald-200 bg-white p-10 shadow-sm">
-          <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
-          <h1 className="mt-5 text-2xl font-bold text-slate-900">Payment Successful!</h1>
-          <p className="mt-2 text-sm text-slate-600">
+        <div className="glass-panel rounded-3xl border-emerald-400/30 p-10">
+          <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-400" />
+          <h1 className="mt-5 text-2xl font-bold text-white">Payment Successful!</h1>
+          <p className="mt-2 text-sm text-slate-300">
             Thank you for your purchase of{" "}
-            <span className="font-semibold text-slate-900">{templateTitle}</span>.
+            <span className="font-semibold text-white">{templateTitle}</span>.
           </p>
           <a
             href={downloadUrl}
-            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700"
+            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 transition hover:brightness-110"
           >
             <Download className="h-4 w-4" />
             Download ZIP Archive
           </a>
-          <p className="mt-4 text-xs text-slate-500">
+          <p className="mt-4 text-xs text-slate-400">
             This signed download link stays valid for 24 hours.
           </p>
           <div className="mt-6">
-            <Link href="/" className="text-sm font-semibold text-indigo-600 hover:underline">
+            <Link href="/" className="text-sm font-semibold text-cyan-300 hover:underline">
               ← Browse more templates
             </Link>
           </div>
@@ -102,15 +102,15 @@ function SuccessContent() {
       )}
 
       {status === "pending" && (
-        <div className="rounded-2xl border border-amber-200 bg-white p-10 shadow-sm">
-          <Loader2 className="mx-auto h-10 w-10 animate-spin text-amber-500" />
-          <h1 className="mt-5 text-2xl font-bold text-slate-900">Crypto Payment Received</h1>
-          <p className="mt-3 text-sm leading-relaxed text-slate-600">{message}</p>
-          <p className="mt-3 text-xs text-slate-500">Order Reference: {cryptoOrderId}</p>
+        <div className="glass-panel rounded-3xl border-amber-400/30 p-10">
+          <Loader2 className="mx-auto h-10 w-10 animate-spin text-amber-400" />
+          <h1 className="mt-5 text-2xl font-bold text-white">Crypto Payment Submitted</h1>
+          <p className="mt-3 text-sm leading-relaxed text-slate-300">{message}</p>
+          <p className="mt-3 text-xs text-slate-400">Order Reference: {cryptoOrderId}</p>
           <div className="mt-7">
             <Link
               href={slug ? `/templates/${slug}` : "/"}
-              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-600"
+              className="rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110"
             >
               Back to Template
             </Link>
@@ -119,14 +119,14 @@ function SuccessContent() {
       )}
 
       {status === "error" && (
-        <div className="rounded-2xl border border-rose-200 bg-white p-10 shadow-sm">
-          <XCircle className="mx-auto h-12 w-12 text-rose-500" />
-          <h1 className="mt-5 text-2xl font-bold text-slate-900">Verification Issue</h1>
-          <p className="mt-2 text-sm text-slate-600">{message}</p>
+        <div className="glass-panel rounded-3xl border-rose-400/30 p-10">
+          <XCircle className="mx-auto h-12 w-12 text-rose-400" />
+          <h1 className="mt-5 text-2xl font-bold text-white">Verification Issue</h1>
+          <p className="mt-2 text-sm text-slate-300">{message}</p>
           <div className="mt-7">
             <Link
               href="/"
-              className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110"
             >
               Return Home
             </Link>
@@ -142,7 +142,7 @@ export default function CheckoutSuccessPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-xl px-4 py-20 text-center">
-          <Loader2 className="mx-auto h-10 w-10 animate-spin text-indigo-600" />
+          <Loader2 className="mx-auto h-10 w-10 animate-spin text-cyan-300" />
         </div>
       }
     >

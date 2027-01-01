@@ -52,75 +52,77 @@ export function CatalogBrowser({
 
   return (
     <section id="catalog" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      {/* Search + Count */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-            Browse Website Templates
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Showing <span className="font-semibold text-slate-900">{filtered.length}</span>{" "}
-            {filtered.length === 1 ? "template" : "templates"} · Flat price{" "}
-            <span className="font-semibold text-indigo-600">$9.99</span> each
-          </p>
+      {/* Glass Toolbar */}
+      <div className="glass-panel rounded-3xl p-5 sm:p-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-white">
+              Explore Templates
+            </h2>
+            <p className="mt-1 text-sm text-slate-300/80">
+              Showing <span className="font-semibold text-white">{filtered.length}</span>{" "}
+              {filtered.length === 1 ? "template" : "templates"} · Flat price{" "}
+              <span className="font-semibold text-cyan-300">$9.99</span> each
+            </p>
+          </div>
+
+          <div className="relative w-full md:max-w-sm">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => handleQueryChange(e.target.value)}
+              placeholder="Search niche, style, or feature..."
+              className="glass-input w-full rounded-xl py-2.5 pl-10 pr-10 text-sm text-white outline-none transition placeholder:text-slate-400"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => handleQueryChange("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="relative w-full md:max-w-sm">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => handleQueryChange(e.target.value)}
-            placeholder="Search by niche, keyword, or feature..."
-            className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => handleQueryChange("")}
-              aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Category Filter Pills */}
-      <div className="mt-6 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => handleCategoryChange("all")}
-          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-            selectedCategory === "all"
-              ? "bg-indigo-600 text-white shadow-sm"
-              : "border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-600"
-          }`}
-        >
-          All ({templates.length})
-        </button>
-        {categories.map((cat) => (
+        {/* Category Pills */}
+        <div className="mt-5 flex flex-wrap gap-2">
           <button
-            key={cat.slug}
             type="button"
-            onClick={() => handleCategoryChange(cat.slug)}
+            onClick={() => handleCategoryChange("all")}
             className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-              selectedCategory === cat.slug
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-600"
+              selectedCategory === "all"
+                ? "bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/30"
+                : "glass-pill text-slate-200 hover:border-indigo-400/60 hover:text-white"
             }`}
           >
-            {cat.name} ({cat.count})
+            All ({templates.length})
           </button>
-        ))}
+          {categories.map((cat) => (
+            <button
+              key={cat.slug}
+              type="button"
+              onClick={() => handleCategoryChange(cat.slug)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                selectedCategory === cat.slug
+                  ? "bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/30"
+                  : "glass-pill text-slate-200 hover:border-indigo-400/60 hover:text-white"
+              }`}
+            >
+              {cat.name} ({cat.count})
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Grid */}
       {visible.length === 0 ? (
-        <div className="mt-12 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-          <p className="text-lg font-semibold text-slate-900">No templates matched your search</p>
-          <p className="mt-1 text-sm text-slate-500">
+        <div className="glass-panel mt-10 rounded-3xl px-6 py-16 text-center">
+          <p className="text-lg font-semibold text-white">No templates matched your search</p>
+          <p className="mt-1 text-sm text-slate-300/80">
             Try another keyword or reset the category filter.
           </p>
           <button
@@ -129,7 +131,7 @@ export function CatalogBrowser({
               setQuery("");
               setSelectedCategory("all");
             }}
-            className="mt-5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            className="mt-5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 hover:brightness-110"
           >
             Reset Filters
           </button>
@@ -147,7 +149,7 @@ export function CatalogBrowser({
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-900 shadow-sm transition hover:border-indigo-400 hover:text-indigo-600"
+                className="glass-pill rounded-xl px-7 py-3 text-sm font-semibold text-white transition hover:border-indigo-400/70 hover:bg-white/15"
               >
                 Load More ({filtered.length - visibleCount} remaining)
               </button>

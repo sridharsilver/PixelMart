@@ -50,17 +50,20 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Breadcrumb */}
-      <nav className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
-        <Link href="/" className="inline-flex items-center gap-1 hover:text-indigo-600">
+      <nav className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
+        <Link href="/" className="inline-flex items-center gap-1 transition hover:text-cyan-300">
           <ArrowLeft className="h-3.5 w-3.5" />
           Home
         </Link>
         <span>/</span>
-        <Link href={`/category/${template.categorySlug}`} className="hover:text-indigo-600">
+        <Link
+          href={`/category/${template.categorySlug}`}
+          className="transition hover:text-cyan-300"
+        >
           {template.category}
         </Link>
         <span>/</span>
-        <span className="truncate font-medium text-slate-900">{template.heading}</span>
+        <span className="truncate font-medium text-white">{template.heading}</span>
       </nav>
 
       {/* Main Layout */}
@@ -70,50 +73,52 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
           <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
             <Link
               href={`/category/${template.categorySlug}`}
-              className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-indigo-700 hover:bg-indigo-100"
+              className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-cyan-200 transition hover:border-cyan-400/60"
             >
               <Folder className="h-3.5 w-3.5" />
               {template.category}
             </Link>
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-slate-700">
+            <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-slate-200">
               <Package className="h-3.5 w-3.5" />
               ZIP · {template.sizeLabel}
             </span>
           </div>
 
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
             {template.heading}
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-slate-600">{template.description}</p>
+          <p className="mt-3 text-base leading-relaxed text-slate-300/90">
+            {template.description}
+          </p>
 
           {/* Preview Image */}
-          <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="glass-panel mt-6 overflow-hidden rounded-3xl p-2">
             <img
               src={template.previewImage}
               alt={template.heading}
-              className="w-full object-cover"
+              className="w-full rounded-2xl object-cover"
             />
           </div>
 
           {/* Overview */}
-          <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="text-xl font-bold text-slate-900">Template Overview</h2>
-            <div className="mt-4 space-y-4 text-sm leading-7 text-slate-700 sm:text-base">
+          <div className="glass-panel mt-8 rounded-3xl p-6 sm:p-8">
+            <h2 className="text-xl font-bold text-white">Template Overview</h2>
+            <div className="mt-4 space-y-4 text-sm leading-7 text-slate-300 sm:text-base">
               {intro.map((p, idx) => (
                 <p key={idx}>{p}</p>
               ))}
             </div>
 
             {template.features.length > 0 && (
-              <div className="mt-8 border-t border-slate-100 pt-7">
-                <h2 className="text-xl font-bold text-slate-900">Key Features</h2>
+              <div className="mt-8 border-t border-white/10 pt-7">
+                <h2 className="text-xl font-bold text-white">Key Features</h2>
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                   {template.features.map((feat, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700"
+                      className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-200"
                     >
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
                         <Check className="h-3.5 w-3.5" />
                       </span>
                       <span>{feat}</span>
@@ -124,7 +129,7 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
             )}
 
             {outro && (
-              <div className="mt-8 rounded-xl bg-slate-50 p-5 text-sm leading-relaxed text-slate-700">
+              <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-5 text-sm leading-relaxed text-slate-200">
                 {outro}
               </div>
             )}
@@ -140,9 +145,9 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
             sizeLabel={template.sizeLabel}
             liveDemoUrl={liveDemoUrl}
           />
-          <p className="mt-4 text-center text-xs text-slate-500">
+          <p className="mt-4 text-center text-xs text-slate-400">
             By purchasing, you agree to our{" "}
-            <Link href="/license" className="underline hover:text-indigo-600">
+            <Link href="/license" className="text-indigo-300 underline hover:text-cyan-300">
               License & Attribution terms
             </Link>
             .
@@ -152,14 +157,14 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
 
       {/* Related Templates */}
       {related.length > 0 && (
-        <section className="mt-16 border-t border-slate-200 pt-12">
+        <section className="mt-16 border-t border-white/10 pt-12">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h2 className="text-2xl font-bold tracking-tight text-white">
               More in {template.category}
             </h2>
             <Link
               href={`/category/${template.categorySlug}`}
-              className="text-sm font-semibold text-indigo-600 hover:underline"
+              className="text-sm font-semibold text-cyan-300 hover:underline"
             >
               View all →
             </Link>

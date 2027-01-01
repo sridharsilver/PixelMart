@@ -42,39 +42,39 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-indigo-600"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 transition hover:text-cyan-300"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to All Templates
       </Link>
 
-      <div className="mt-6">
-        <span className="inline-block rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+      <div className="glass-panel mt-6 rounded-3xl p-6 sm:p-8">
+        <span className="glass-pill inline-block rounded-full px-3 py-1 text-xs font-semibold text-cyan-200">
           {category.count} Templates
         </span>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           {category.name} Website Templates
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
+        <p className="mt-2 max-w-2xl text-sm text-slate-300/90 sm:text-base">
           Responsive {category.name.toLowerCase()} templates built with HTML5, CSS3, and Bootstrap.
           Flat $9.99 per package with instant Crypto checkout.
         </p>
-      </div>
 
-      <div className="mt-6 flex flex-wrap gap-2">
-        {allCategories.map((cat) => (
-          <Link
-            key={cat.slug}
-            href={`/category/${cat.slug}`}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-              cat.slug === slug
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-600"
-            }`}
-          >
-            {cat.name} ({cat.count})
-          </Link>
-        ))}
+        <div className="mt-6 flex flex-wrap gap-2">
+          {allCategories.map((cat) => (
+            <Link
+              key={cat.slug}
+              href={`/category/${cat.slug}`}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                cat.slug === slug
+                  ? "bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/30"
+                  : "glass-pill text-slate-200 hover:border-indigo-400/60 hover:text-white"
+              }`}
+            >
+              {cat.name} ({cat.count})
+            </Link>
+          ))}
+        </div>
       </div>
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

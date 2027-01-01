@@ -11,7 +11,13 @@ interface CheckoutPanelProps {
   liveDemoUrl?: string | null;
 }
 
-export function CheckoutPanel({ slug, heading, price, sizeLabel, liveDemoUrl }: CheckoutPanelProps) {
+export function CheckoutPanel({
+  slug,
+  heading,
+  price,
+  sizeLabel,
+  liveDemoUrl,
+}: CheckoutPanelProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,21 +46,23 @@ export function CheckoutPanel({ slug, heading, price, sizeLabel, liveDemoUrl }: 
   };
 
   return (
-    <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="glass-panel sticky top-24 rounded-3xl p-6 sm:p-7">
       <div className="flex items-baseline justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-cyan-300">
             Single Template Package
           </p>
-          <p className="mt-1 text-3xl font-extrabold text-slate-900">${price.toFixed(2)}</p>
+          <p className="mt-1.5 bg-gradient-to-r from-white to-indigo-200 bg-clip-text text-4xl font-extrabold text-transparent">
+            ${price.toFixed(2)}
+          </p>
         </div>
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+        <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
           One-time fee
         </span>
       </div>
 
-      <p className="mt-2 text-xs text-slate-500">
-        {heading} · Archive size: {sizeLabel}
+      <p className="mt-3 text-xs leading-relaxed text-slate-300/80">
+        {heading} · Archive size: <span className="text-white">{sizeLabel}</span>
       </p>
 
       <div className="mt-6 space-y-3">
@@ -62,14 +70,14 @@ export function CheckoutPanel({ slug, heading, price, sizeLabel, liveDemoUrl }: 
           type="button"
           onClick={handleCrypto}
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/35 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <Coins className="h-4 w-4" />
           )}
-          Pay ${price.toFixed(2)} with Crypto (USDT/BTC/ETH)
+          Pay ${price.toFixed(2)} with Crypto
         </button>
 
         {liveDemoUrl && (
@@ -77,31 +85,31 @@ export function CheckoutPanel({ slug, heading, price, sizeLabel, liveDemoUrl }: 
             href={liveDemoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-indigo-400 hover:text-indigo-600"
+            className="glass-pill flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition hover:border-cyan-400/60 hover:bg-white/15"
           >
-            <ExternalLink className="h-4 w-4" />
+            <ExternalLink className="h-4 w-4 text-cyan-300" />
             Live Demo Preview
           </a>
         )}
       </div>
 
       {error && (
-        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+        <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-200">
           {error}
         </div>
       )}
 
-      <ul className="mt-6 space-y-2.5 border-t border-slate-100 pt-5 text-xs text-slate-600">
-        <li className="flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+      <ul className="mt-6 space-y-3 border-t border-white/10 pt-5 text-xs text-slate-300">
+        <li className="flex items-center gap-2.5">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
           Instant ZIP archive download after confirmation
         </li>
-        <li className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-indigo-500" />
+        <li className="flex items-center gap-2.5">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-cyan-300" />
           Time-limited signed download link (24 hours)
         </li>
-        <li className="flex items-center gap-2">
-          <Lock className="h-4 w-4 shrink-0 text-slate-400" />
+        <li className="flex items-center gap-2.5">
+          <Lock className="h-4 w-4 shrink-0 text-indigo-300" />
           NOWPayments encrypted checkout (300+ coins)
         </li>
       </ul>

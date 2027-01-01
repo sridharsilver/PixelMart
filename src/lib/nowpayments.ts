@@ -1,11 +1,11 @@
 function getBaseUrl(): string {
-  return process.env.NOWPAYMENTS_SANDBOX === "true"
+  return (process.env.NOWPAYMENTS_SANDBOX || "").trim().toLowerCase() === "true"
     ? "https://api-sandbox.nowpayments.io/v1"
     : "https://api.nowpayments.io/v1";
 }
 
 export function isNowPaymentsConfigured(): boolean {
-  return Boolean(process.env.NOWPAYMENTS_API_KEY);
+  return Boolean((process.env.NOWPAYMENTS_API_KEY || "").trim());
 }
 
 export async function createCryptoInvoice(params: {
@@ -14,12 +14,15 @@ export async function createCryptoInvoice(params: {
   amountUsd: number;
   orderId: string;
 }): Promise<{ invoiceId: string; invoiceUrl: string }> {
-  const apiKey = process.env.NOWPAYMENTS_API_KEY;
+  const apiKey = (process.env.NOWPAYMENTS_API_KEY || "").trim();
   if (!apiKey) {
     throw new Error("NOWPAYMENTS_API_KEY is not configured.");
   }
 
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://pixelmartt.pages.dev")
+    .trim()
+    .replace(/\/$/, "");
+  const siteUrl = rawSiteUrl.startsWith("http") ? rawSiteUrl : `https://${rawSiteUrl}`;
 
   const res = await fetch(`${getBaseUrl()}/invoice`, {
     method: "POST",
@@ -38,7 +41,6 @@ export async function createCryptoInvoice(params: {
       )}&orderId=${encodeURIComponent(params.orderId)}`,
       cancel_url: `${siteUrl}/templates/${encodeURIComponent(params.slug)}`,
     }),
-    cache: "no-store",
   });
 
   if (!res.ok) {

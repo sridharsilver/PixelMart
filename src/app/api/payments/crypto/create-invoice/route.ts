@@ -50,9 +50,10 @@ export async function POST(req: Request) {
       invoiceUrl: invoice.invoiceUrl,
     });
   } catch (err) {
-    console.error("NOWPayments create-invoice error:", err);
+    const detail = err instanceof Error ? err.message : "Unknown error";
+    console.error("NOWPayments create-invoice error:", detail);
     return NextResponse.json(
-      { error: "Unable to create Crypto invoice. Please try again." },
+      { error: `Unable to create Crypto invoice: ${detail.slice(0, 220)}` },
       { status: 500 }
     );
   }

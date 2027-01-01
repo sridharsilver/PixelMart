@@ -37,6 +37,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/admin-icon.svg",
+  },
   openGraph: {
     type: "website",
     siteName: "PixelMart",

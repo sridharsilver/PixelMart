@@ -1,6 +1,7 @@
 import { Coins, Globe, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import { getAllCategories, getAllTemplateCards } from "@/lib/catalog";
 import { CatalogBrowser } from "@/components/CatalogBrowser";
+import { BundleButton } from "@/components/BundleCard";
 
 export default function HomePage() {
   const templates = getAllTemplateCards();
@@ -43,12 +44,10 @@ export default function HomePage() {
             >
               Explore All 177 Templates
             </a>
-            <a
-              href="/license"
-              className="glass-pill rounded-xl px-7 py-3.5 text-sm font-semibold text-white transition hover:border-cyan-400/60 hover:bg-white/15"
-            >
-              License Details
-            </a>
+            <BundleButton
+              label="All 177 Bundle — $199 (Save 88%)"
+              className="inline-flex items-center gap-2 rounded-xl border border-amber-300/35 bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-yellow-500/20 px-6 py-3.5 text-sm font-bold text-amber-100 backdrop-blur-md transition hover:border-amber-300/60 hover:brightness-110"
+            />
           </div>
 
           {/* Metric Strip */}

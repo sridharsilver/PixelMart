@@ -166,7 +166,7 @@ export function CheckoutPanel({
           onClick={() => setPaymentModalUrl(null)}
         >
           <div
-            className="glass-header relative flex w-full max-w-lg flex-col overflow-hidden rounded-3xl"
+            className="glass-header relative flex w-full max-w-[410px] flex-col overflow-hidden rounded-3xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
@@ -197,7 +197,7 @@ export function CheckoutPanel({
               </div>
             </div>
 
-            <div className="h-[680px] max-h-[82vh] w-full bg-white">
+            <div className="h-[696px] max-h-[84vh] w-full bg-white">
               <iframe
                 src={toEmbedUrl(paymentModalUrl)}
                 title={`NOWPayments Checkout — ${heading}`}

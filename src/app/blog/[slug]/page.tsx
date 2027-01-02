@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle2, Clock, ExternalLink } from "lucide-react";
 import { getAllBlogPosts, getBlogPostBySlug } from "@/data/blog";
 import { getPublicTemplateBySlug } from "@/lib/catalog";
 import { BundleUpsellCard } from "@/components/BundleCard";
+import { ShareButtons } from "@/components/ShareButtons";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -139,6 +140,15 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           ))}
         </div>
       </header>
+
+      {/* Share Bar */}
+      <div className="mt-5">
+        <ShareButtons
+          url={`${siteUrl}/blog/${post.slug}`}
+          title={post.title}
+          imageUrl={templates[0] ? `${siteUrl}${templates[0].previewImage}` : undefined}
+        />
+      </div>
 
       {/* Featured Templates */}
       <div className="mt-10 space-y-8">

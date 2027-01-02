@@ -126,7 +126,7 @@ function OrdersContent() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <Link
-                      href={`/templates/${order.slug}`}
+                      href={order.slug === "all-177-bundle" ? "/" : `/templates/${order.slug}`}
                       className="text-base font-bold text-white transition hover:text-cyan-300"
                     >
                       {order.heading}

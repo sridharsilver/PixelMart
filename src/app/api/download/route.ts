@@ -18,15 +18,21 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Invalid or expired download link." }, { status: 403 });
   }
 
-  const template = getTemplateBySlug(payload.slug);
-  if (!template) {
-    return NextResponse.json({ error: "Template not found." }, { status: 404 });
+  let objectKey: string;
+  if (payload.slug === "all-177-bundle") {
+    objectKey = "PixelMart-All-177-Templates.zip";
+  } else {
+    const template = getTemplateBySlug(payload.slug);
+    if (!template) {
+      return NextResponse.json({ error: "Template not found." }, { status: 404 });
+    }
+    objectKey = template.zipFile;
   }
 
   // Preferred: short-lived (5 min) SigV4 presigned URL directly from private R2 bucket.
   if (isR2SigningConfigured()) {
     try {
-      const signedUrl = await createR2PresignedDownloadUrl(template.zipFile, 300);
+      const signedUrl = await createR2PresignedDownloadUrl(objectKey, 300);
       return NextResponse.redirect(signedUrl, {
         status: 302,
         headers: {
@@ -50,7 +56,7 @@ export async function GET(req: Request) {
     );
   }
 
-  const encodedPath = template.zipFile
+  const encodedPath = objectKey
     .split("/")
     .map((segment) => encodeURIComponent(segment))
     .join("/");

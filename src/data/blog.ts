@@ -199,7 +199,7 @@ export const BLOG_POSTS: BlogPost[] = [
     featuredSlugs: [
       "agency-arkitektur",
       "agency-boxup",
-      "business-startup",
+      "agency-startup",
       "ecommerce-eshopper",
       "restaurants-and-food-restoran",
       "landing-page-software-landing-page-template",

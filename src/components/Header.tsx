@@ -1,13 +1,31 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Layers3, Sparkles } from "lucide-react";
+import { Layers3, Menu, Sparkles, X } from "lucide-react";
 import { usePricing } from "@/components/PricingProvider";
+
+const NAV_LINKS = [
+  { href: "/", label: "All Templates" },
+  { href: "/category/agency", label: "Agency" },
+  { href: "/category/business", label: "Business" },
+  { href: "/category/ecommerce", label: "eCommerce" },
+  { href: "/category/landing-page", label: "Landing" },
+  { href: "/blog", label: "Blog" },
+  { href: "/orders", label: "Track Order" },
+  { href: "/contact", label: "Contact" },
+];
 
 export function Header() {
   const pathname = usePathname();
   const { singlePrice } = usePricing();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
   if (pathname?.startsWith("/demo/") || pathname?.startsWith("/admin")) {
     return null;
   }
@@ -20,71 +38,71 @@ export function Header() {
             <Layers3 className="h-5 w-5" />
           </span>
           <span className="text-xl font-bold tracking-tight text-white">
-            Pixel<span className="bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent">Mart</span>
+            Pixel
+            <span className="bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent">
+              Mart
+            </span>
           </span>
         </Link>
 
         <nav className="hidden items-center gap-1 text-sm font-medium text-slate-300 md:flex">
-          <Link
-            href="/"
-            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
-          >
-            All Templates
-          </Link>
-          <Link
-            href="/category/agency"
-            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
-          >
-            Agency
-          </Link>
-          <Link
-            href="/category/business"
-            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
-          >
-            Business
-          </Link>
-          <Link
-            href="/category/ecommerce"
-            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
-          >
-            eCommerce
-          </Link>
-          <Link
-            href="/category/landing-page"
-            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
-          >
-            Landing
-          </Link>
-          <Link
-            href="/blog"
-            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
-          >
-            Blog
-          </Link>
-          <Link
-            href="/orders"
-            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
-          >
-            Track Order
-          </Link>
-          <Link
-            href="/contact"
-            className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
-          >
-            Contact
-          </Link>
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="rounded-xl px-3.5 py-2 transition hover:bg-white/10 hover:text-white"
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Link
             href="/#catalog"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:brightness-110"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-3.5 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:brightness-110 sm:px-4 sm:text-sm"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>${singlePrice.toFixed(2)} Flat</span>
           </Link>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            className="glass-pill flex h-9 w-9 items-center justify-center rounded-xl text-white transition hover:bg-white/15 md:hidden"
+          >
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Dropdown Menu */}
+      {menuOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className="glass-header mx-auto mt-2 grid max-w-7xl grid-cols-2 gap-1.5 rounded-2xl p-3 md:hidden"
+        >
+          {NAV_LINKS.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                className={`rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                  active
+                    ? "bg-gradient-to-r from-indigo-500/35 to-cyan-500/25 text-white"
+                    : "text-slate-200 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
     </header>
   );
 }

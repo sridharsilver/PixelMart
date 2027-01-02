@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import type { CategoryInfo, TemplateCardItem } from "@/lib/catalog";
 import { TemplateCard } from "./TemplateCard";
+import { usePricing } from "./PricingProvider";
 
 interface CatalogBrowserProps {
   templates: TemplateCardItem[];
@@ -18,6 +19,7 @@ export function CatalogBrowser({
   categories,
   initialCategory = "all",
 }: CatalogBrowserProps) {
+  const { singlePrice } = usePricing();
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -61,7 +63,7 @@ export function CatalogBrowser({
             <p className="mt-1 text-sm text-slate-300/80">
               Showing <span className="font-semibold text-white">{filtered.length}</span>{" "}
               {filtered.length === 1 ? "template" : "templates"} · Flat price{" "}
-              <span className="font-semibold text-cyan-300">$9.99</span> each
+              <span className="font-semibold text-cyan-300">${singlePrice.toFixed(2)}</span> each
             </p>
           </div>
 

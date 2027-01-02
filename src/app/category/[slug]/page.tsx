@@ -8,6 +8,7 @@ import {
   getTemplateCardsByCategory,
 } from "@/lib/catalog";
 import { TemplateCard } from "@/components/TemplateCard";
+import { LiveSinglePrice } from "@/components/PricingProvider";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -126,7 +127,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-slate-300/90 sm:text-base">
           Responsive {category.name.toLowerCase()} templates built with HTML5, CSS3, and Bootstrap.
-          Flat $9.99 per package with instant Crypto checkout.
+          Flat <LiveSinglePrice /> per package with instant Crypto checkout.
         </p>
 
         <div className="mt-6 flex flex-wrap gap-2">

@@ -27,7 +27,7 @@ interface BundleButtonProps {
 }
 
 export function BundleButton({ label, className = "" }: BundleButtonProps) {
-  const { bundlePrice } = usePricing();
+  const { singlePrice, bundlePrice } = usePricing();
   const [modalOpen, setModalOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | null>(null);
@@ -38,9 +38,11 @@ export function BundleButton({ label, className = "" }: BundleButtonProps) {
 
   const fallbackUrl = (process.env.NEXT_PUBLIC_BUNDLE_PAYMENT_URL || DEFAULT_BUNDLE_URL).trim();
   const priceStr = formatBundlePrice(bundlePrice);
+  const fullValue = Math.max(1, Math.round(singlePrice * 177));
+  const savePct = Math.max(0, Math.min(99, Math.round((1 - bundlePrice / fullValue) * 100)));
   const displayLabel = label
-    ? label.replace("$199", `$${priceStr}`)
-    : `Get All 177 Templates — $${priceStr}`;
+    ? label.replace("$199", `$${priceStr}`).replace("88%", `${savePct}%`)
+    : `All 177 Bundle — $${priceStr} (Save ${savePct}%)`;
 
   useEffect(() => {
     setMounted(true);

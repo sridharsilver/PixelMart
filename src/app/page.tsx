@@ -2,6 +2,7 @@ import { Coins, Globe, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import { getAllCategories, getAllTemplateCards } from "@/lib/catalog";
 import { CatalogBrowser } from "@/components/CatalogBrowser";
 import { BundleButton } from "@/components/BundleCard";
+import { LiveSinglePrice } from "@/components/PricingProvider";
 
 export default function HomePage() {
   const templates = getAllTemplateCards();
@@ -45,7 +46,7 @@ export default function HomePage() {
 
           <span className="glass-pill relative inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-cyan-200">
             <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-            177 Templates · 20 Niches · Flat $9.99 Each
+            177 Templates · 20 Niches · Flat <LiveSinglePrice /> Each
           </span>
 
           <h1 className="relative mx-auto mt-6 max-w-4xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
@@ -82,7 +83,9 @@ export default function HomePage() {
               <p className="mt-0.5 text-[11px] font-medium text-slate-300/80">Ready Templates</p>
             </div>
             <div className="glass-pill rounded-2xl px-4 py-3.5">
-              <p className="text-xl font-extrabold text-cyan-300">$9.99</p>
+              <p className="text-xl font-extrabold text-cyan-300">
+                <LiveSinglePrice />
+              </p>
               <p className="mt-0.5 text-[11px] font-medium text-slate-300/80">Flat Price</p>
             </div>
             <div className="glass-pill rounded-2xl px-4 py-3.5">

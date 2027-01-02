@@ -47,3 +47,13 @@ export function usePricing(): PricingContextValue {
 export function formatBundlePrice(price: number): string {
   return Number.isInteger(price) ? String(price) : price.toFixed(2);
 }
+
+export function LiveSinglePrice() {
+  const { singlePrice } = usePricing();
+  return <>${singlePrice.toFixed(2)}</>;
+}
+
+export function LiveBundlePrice() {
+  const { bundlePrice } = usePricing();
+  return <>${formatBundlePrice(bundlePrice)}</>;
+}

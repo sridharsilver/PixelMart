@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { TemplateCardItem } from "@/lib/catalog";
+import { usePricing } from "@/components/PricingProvider";
 
 interface TemplateCardProps {
   template: TemplateCardItem;
@@ -8,6 +11,9 @@ interface TemplateCardProps {
 }
 
 export function TemplateCard({ template, priority = false }: TemplateCardProps) {
+  const { singlePrice } = usePricing();
+  const price = Number.isFinite(singlePrice) ? singlePrice : template.price;
+
   return (
     <Link
       href={`/templates/${template.slug}`}
@@ -27,7 +33,7 @@ export function TemplateCard({ template, priority = false }: TemplateCardProps) 
           {template.category}
         </span>
         <span className="absolute right-3 top-3 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500 px-2.5 py-1 text-[11px] font-bold text-white shadow-lg shadow-indigo-500/35">
-          ${template.price.toFixed(2)}
+          ${price.toFixed(2)}
         </span>
       </div>
 

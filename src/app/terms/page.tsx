@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LiveSinglePrice } from "@/components/PricingProvider";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -12,7 +13,7 @@ export default function TermsPage() {
         <h1 className="text-3xl font-extrabold tracking-tight text-white">Terms of Service</h1>
         <div className="mt-6 space-y-5 text-sm leading-7 text-slate-300 sm:text-base">
           <p>
-            All items listed on PixelMart are digital downloadable archives priced at $9.99 USD
+            All items listed on PixelMart are digital downloadable archives priced at <LiveSinglePrice /> USD
             unless otherwise stated.
           </p>
           <p>

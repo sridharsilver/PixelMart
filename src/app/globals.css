@@ -102,17 +102,32 @@ body {
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
 }
 
-/* Crisp dark scrollbar */
+/* Sleek auto-hide scrollbar: hidden at rest, glows on scroll */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+html.is-scrolling {
+  scrollbar-color: rgba(129, 140, 248, 0.55) transparent;
+}
+
 ::-webkit-scrollbar {
-  width: 9px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #050814;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.28);
+  background: transparent;
   border-radius: 9999px;
+  transition: background 0.25s ease;
+}
+html.is-scrolling::-webkit-scrollbar-thumb,
+html.is-scrolling *::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.72), rgba(6, 182, 212, 0.72));
+  box-shadow: 0 0 8px rgba(99, 102, 241, 0.45);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(129, 140, 248, 0.55);
+  background: linear-gradient(180deg, rgba(129, 140, 248, 0.95), rgba(34, 211, 238, 0.95));
 }

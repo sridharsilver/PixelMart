@@ -5,6 +5,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PageViewTracker } from "@/components/PageViewTracker";
 import { PricingProvider } from "@/components/PricingProvider";
+import { ScrollbarReveal } from "@/components/ScrollbarReveal";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -96,6 +97,7 @@ export default function RootLayout({
         <div className="aurora-bg" aria-hidden="true" />
         <div className="aurora-grid" aria-hidden="true" />
         <PricingProvider>
+          <ScrollbarReveal />
           <Header />
           <PageViewTracker />
           <main className="relative z-0 flex-1">{children}</main>

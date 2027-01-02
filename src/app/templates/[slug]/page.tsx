@@ -11,6 +11,7 @@ import {
 import { CheckoutPanel } from "@/components/CheckoutPanel";
 import { BundleUpsellCard } from "@/components/BundleCard";
 import { ShareButtons } from "@/components/ShareButtons";
+import { MobileBuyBar } from "@/components/MobileBuyBar";
 import { TemplateCard } from "@/components/TemplateCard";
 
 interface TemplatePageProps {
@@ -103,7 +104,7 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 lg:px-8 lg:pb-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -219,7 +220,7 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
 
         {/* Right: Checkout Box */}
         <aside className="lg:col-span-4">
-          <div className="sticky top-24 space-y-4">
+          <div id="checkout-box" className="sticky top-24 scroll-mt-24 space-y-4">
             <CheckoutPanel
               slug={template.slug}
               heading={template.heading}
@@ -265,6 +266,8 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
           </div>
         </section>
       )}
+      {/* Mobile Sticky Bottom Buy Bar */}
+      <MobileBuyBar initialPrice={template.price} liveDemoUrl={liveDemoUrl} />
     </div>
   );
 }

@@ -10,6 +10,7 @@ import {
 } from "@/lib/catalog";
 import { CheckoutPanel } from "@/components/CheckoutPanel";
 import { BundleUpsellCard } from "@/components/BundleCard";
+import { ShareButtons } from "@/components/ShareButtons";
 import { TemplateCard } from "@/components/TemplateCard";
 
 interface TemplatePageProps {
@@ -227,6 +228,11 @@ export default async function TemplateDetailPage({ params }: TemplatePageProps) 
               liveDemoUrl={liveDemoUrl}
             />
             <BundleUpsellCard />
+            <ShareButtons
+              url={`${siteUrl}/templates/${template.slug}`}
+              title={template.heading}
+              imageUrl={`${siteUrl}${template.previewImage}`}
+            />
             <p className="text-center text-xs text-slate-400">
               By purchasing, you agree to our{" "}
               <Link href="/license" className="text-indigo-300 underline hover:text-cyan-300">
